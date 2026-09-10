@@ -1,7 +1,13 @@
 //! Shared diagnostic contracts for langchainx.
 
+mod source;
+
 pub use miette;
 pub use miette::{Diagnostic, NamedSource, Report, Severity, SourceCode, SourceSpan};
+pub use source::{
+    DefaultDiagnosticSourceSanitizer, DiagnosticSourceKind, DiagnosticSourceLimits,
+    DiagnosticSourceSanitizer, SanitizedDiagnosticSource,
+};
 
 /// An error that carries structured diagnostic metadata.
 pub trait LangChainDiagnostic: std::error::Error + Diagnostic + Send + Sync + 'static {}

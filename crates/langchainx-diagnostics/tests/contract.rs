@@ -1,4 +1,7 @@
-use langchainx_diagnostics::DiagnosticResultExt;
+use langchainx_diagnostics::{
+    DefaultDiagnosticSourceSanitizer, DiagnosticResultExt, DiagnosticSourceKind,
+    DiagnosticSourceSanitizer,
+};
 use miette::Diagnostic;
 use thiserror::Error;
 
@@ -17,4 +20,22 @@ fn typed_result_converts_to_miette_report() {
         report.code().map(|code| code.to_string()).as_deref(),
         Some("langchainx::diagnostics::synthetic_failure")
     );
+}
+
+#[test]
+fn source_limits_preserve_utf8_and_line_bounds() {
+    let source = (0..120)
+        .map(|_| format!("{}\n", "\u{1F980}".repeat(30)))
+        .collect::<String>();
+    let sanitized = DefaultDiagnosticSourceSanitizer::default().sanitize(
+        DiagnosticSourceKind::Other,
+        "oversized.txt",
+        &source,
+    );
+    let text = sanitized.source().inner();
+
+    assert!(text.len() <= 8 * 1024);
+    assert!(text.lines().count() <= 100);
+    assert!(sanitized.is_truncated());
+    assert!(text.is_char_boundary(text.len()));
 }
