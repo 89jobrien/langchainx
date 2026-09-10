@@ -61,4 +61,11 @@ pub enum ChainError {
     #[error("Agent error: {0}")]
     /// An agent used as a chain failed while planning or running a tool.
     AgentError(String),
+
+    #[error("unsupported chain operation: {operation}")]
+    /// The selected chain implementation does not support an optional operation.
+    UnsupportedOperation {
+        /// Name of the unsupported operation.
+        operation: &'static str,
+    },
 }

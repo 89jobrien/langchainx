@@ -33,6 +33,15 @@ println!(); // final newline
 
 </correct-pattern>
 
+<unsupported-streaming>
+## Unsupported Streaming
+
+Chains that do not implement streaming return
+`ChainError::UnsupportedOperation { operation: "stream" }`. Handle that error when accepting an
+arbitrary `Chain` implementation; unsupported streaming does not panic.
+
+</unsupported-streaming>
+
 <llm-stream>
 ## LLM-Level Streaming
 

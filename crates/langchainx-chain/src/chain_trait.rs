@@ -49,16 +49,15 @@ pub trait Chain: Sync + Send {
     ///
     /// Stateful chains decide whether and when streamed content is committed to memory.
     ///
-    /// # Panics
-    ///
-    /// The default implementation panics; streaming chains must override this method.
+    /// Returns [`ChainError::UnsupportedOperation`] when the chain does not implement streaming.
     async fn stream(
         &self,
         _input_variables: PromptArgs,
     ) -> Result<Pin<Box<dyn Stream<Item = Result<StreamData, ChainError>> + Send>>, ChainError>
     {
-        log::warn!("stream not implemented for this chain");
-        unimplemented!()
+        Err(ChainError::UnsupportedOperation {
+            operation: "stream",
+        })
     }
 
     /// Returns the input keys that must be present before this chain can run.

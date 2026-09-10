@@ -1,5 +1,8 @@
-use langchainx_chain::Chain;
+use langchainx_chain::{Chain, ChainError};
 use langchainx_prompt::PromptArgs;
+use std::panic::AssertUnwindSafe;
+
+use futures_util::FutureExt;
 
 /// Asserts that `call` succeeds with exactly the expected generation.
 pub async fn assert_call_generation(chain: &dyn Chain, inputs: PromptArgs, expected: &str) {
@@ -45,4 +48,20 @@ pub fn assert_output_keys(chain: &dyn Chain, expected: &[&str]) {
     let actual = chain.get_output_keys();
     assert!(!actual.is_empty(), "Chain output keys must not be empty");
     assert_eq!(actual, expected);
+}
+
+/// Asserts that a chain without streaming support returns an error instead of panicking.
+pub async fn assert_unsupported_stream(chain: &dyn Chain, inputs: PromptArgs) {
+    let outcome = AssertUnwindSafe(chain.stream(inputs)).catch_unwind().await;
+    let result = outcome.expect("unsupported Chain::stream must not panic");
+    let error = match result {
+        Ok(_) => panic!("unsupported Chain::stream must return an error"),
+        Err(error) => error,
+    };
+    assert!(matches!(
+        error,
+        ChainError::UnsupportedOperation {
+            operation: "stream"
+        }
+    ));
 }

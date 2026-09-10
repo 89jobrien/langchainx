@@ -9,14 +9,31 @@
 mod common;
 
 use langchainx::{
-    chain::LLMChainBuilder, prompt::HumanMessagePromptTemplate, prompt_args, template_fstring,
+    chain::{Chain, ChainError, LLMChainBuilder},
+    language_models::GenerateResult,
+    prompt::{HumanMessagePromptTemplate, PromptArgs},
+    prompt_args, template_fstring,
 };
 use langchainx_testsuite::contracts::chain::{
     assert_call_generation, assert_execute_output, assert_invoke_generation, assert_missing_input,
-    assert_output_keys,
+    assert_output_keys, assert_unsupported_stream,
 };
 
 use common::FakeLLM;
+
+struct CallOnlyChain;
+
+#[async_trait::async_trait]
+impl Chain for CallOnlyChain {
+    async fn call(&self, _input_variables: PromptArgs) -> Result<GenerateResult, ChainError> {
+        Ok(GenerateResult::default())
+    }
+}
+
+#[tokio::test]
+async fn call_only_chain_stream_returns_unsupported_operation() {
+    assert_unsupported_stream(&CallOnlyChain, PromptArgs::new()).await;
+}
 
 #[tokio::test]
 async fn llm_chain_missing_input_variable_returns_err() {
