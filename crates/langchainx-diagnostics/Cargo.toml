@@ -1,0 +1,11 @@
+[package]
+name                   = "langchainx-diagnostics"
+version.workspace     = true
+edition.workspace     = true
+description           = "Shared diagnostic contracts for langchainx"
+license.workspace     = true
+repository.workspace  = true
+
+[dependencies]
+miette.workspace    = true
+thiserror           = "2.0.0"
