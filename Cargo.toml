@@ -44,6 +44,7 @@ documentation = "https://github.com/89jobrien/langchainx"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+langchainx-diagnostics   = { path = "crates/langchainx-diagnostics" }
 langchainx-core          = { path = "crates/langchainx-core" }
 langchainx-chain          = { path = "crates/langchainx-chain" }
 langchainx-output-parsers = { path = "crates/langchainx-output-parsers" }
