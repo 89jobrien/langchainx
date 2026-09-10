@@ -2,6 +2,16 @@ use miette::NamedSource;
 
 const DEFAULT_MAX_SOURCE_BYTES: usize = 8 * 1024;
 const DEFAULT_MAX_SOURCE_LINES: usize = 100;
+const CREDENTIAL_KEYS: [(&str, &str); 8] = [
+    ("api_key", "API_KEY"),
+    ("apikey", "APIKEY"),
+    ("token", "TOKEN"),
+    ("secret", "SECRET"),
+    ("password", "PASSWORD"),
+    ("authorization", "AUTHORIZATION"),
+    ("cookie", "COOKIE"),
+    ("appid", "APPID"),
+];
 
 /// Identifies the kind of source text being attached to a diagnostic.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -112,7 +122,8 @@ impl DiagnosticSourceSanitizer for DefaultDiagnosticSourceSanitizer {
         source: &str,
     ) -> SanitizedDiagnosticSource {
         let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
-        let (mut text, mut truncated) = truncate_lines(&normalized, self.limits.max_lines());
+        let redacted = redact_credentials(&normalized);
+        let (mut text, mut truncated) = truncate_lines(&redacted, self.limits.max_lines());
         if text.len() > self.limits.max_bytes() {
             let mut boundary = self.limits.max_bytes();
             while !text.is_char_boundary(boundary) {
@@ -127,6 +138,38 @@ impl DiagnosticSourceSanitizer for DefaultDiagnosticSourceSanitizer {
             truncated,
         }
     }
+}
+
+fn redact_credentials(source: &str) -> String {
+    source
+        .split_inclusive('\n')
+        .map(redact_credential_line)
+        .collect()
+}
+
+fn redact_credential_line(line: &str) -> String {
+    let (body, newline) = line
+        .strip_suffix('\n')
+        .map_or((line, ""), |body| (body, "\n"));
+    let value = body.trim_start();
+    let indent = &body[..body.len() - value.len()];
+
+    for (key, token) in CREDENTIAL_KEYS {
+        let Some(prefix) = value.get(..key.len()) else {
+            continue;
+        };
+        if !prefix.eq_ignore_ascii_case(key) {
+            continue;
+        }
+        let separator = value[key.len()..].chars().next();
+        if separator.is_some_and(|character| {
+            character == '=' || character == ':' || character.is_ascii_whitespace()
+        }) {
+            return format!("{indent}{prefix}=[REDACTED_{token}]{newline}");
+        }
+    }
+
+    line.to_owned()
 }
 
 fn truncate_lines(source: &str, max_lines: usize) -> (String, bool) {
