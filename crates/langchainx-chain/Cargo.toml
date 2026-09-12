@@ -8,6 +8,7 @@ description = "Chain abstractions and implementations for langchainx"
 
 [dependencies]
 langchainx-core           = { path = "../langchainx-core" }
+langchainx-diagnostics    = { path = "../langchainx-diagnostics" }
 langchainx-llm            = { path = "../langchainx-llm" }
 langchainx-prompt         = { path = "../langchainx-prompt" }
 langchainx-memory         = { path = "../langchainx-memory" }
