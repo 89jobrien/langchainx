@@ -6,6 +6,10 @@ mod common;
 #[cfg(feature = "openapi-toolkit")]
 pub mod openapi;
 
+#[cfg(all(test, not(feature = "openapi-toolkit")))]
+#[path = "openapi/error.rs"]
+mod openapi_error_test;
+
 #[cfg(feature = "mcp-toolkit")]
 pub mod mcp;
 
