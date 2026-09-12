@@ -3,8 +3,20 @@
 //! Usage: cargo xtask bump <patch|minor|major|X.Y.Z>
 
 use anyhow::{Result, bail};
+use langchainx_diagnostics::{Diagnostic, miette};
 use std::fs;
 use std::path::Path;
+use thiserror::Error;
+
+#[derive(Debug, Diagnostic, Error)]
+enum VersionError {
+    #[error("unknown version bump level: {level}")]
+    #[diagnostic(
+        code(xtask::version::unknown_level),
+        help("use patch, minor, major, or an exact X.Y.Z version")
+    )]
+    UnknownLevel { level: String },
+}
 
 pub fn bump(root: &Path, level: &str) -> Result<()> {
     let manifest_path = root.join("Cargo.toml");
@@ -26,7 +38,12 @@ pub fn bump(root: &Path, level: &str) -> Result<()> {
             "patch" => format!("{major}.{minor}.{}", patch + 1),
             "minor" => format!("{major}.{}.0", minor + 1),
             "major" => format!("{}.0.0", major + 1),
-            other => bail!("unknown bump level: {other} (expected patch, minor, major, or X.Y.Z)"),
+            other => {
+                return Err(VersionError::UnknownLevel {
+                    level: other.to_owned(),
+                }
+                .into());
+            }
         }
     };
 
@@ -134,5 +151,19 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         let root = make_toml(&tmp, "0.4.5");
         assert!(bump(&root, "bogus").is_err());
+    }
+
+    #[test]
+    fn version_errors_render_actionable_context() {
+        let tmp = TempDir::new().unwrap();
+        let root = make_toml(&tmp, "0.4.5");
+        let error = bump(&root, "bogus").expect_err("unknown level must fail");
+        let version_error = error
+            .downcast_ref::<VersionError>()
+            .expect("typed version diagnostic");
+
+        assert!(version_error.to_string().contains("bogus"));
+        assert!(langchainx_diagnostics::Diagnostic::code(version_error).is_some());
+        assert!(langchainx_diagnostics::Diagnostic::help(version_error).is_some());
     }
 }
