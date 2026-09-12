@@ -1,4 +1,25 @@
 //! Unified facade for the langchainx agents, chains, models, prompts, and integrations.
+//!
+//! # Diagnostic boundaries
+//!
+//! Component crates return typed errors implementing [`diagnostics::Diagnostic`]. Composite
+//! errors preserve their inner diagnostic metadata, and only application boundaries convert
+//! errors into rendered reports. Raw provider output, URLs, and other source text must pass
+//! through [`diagnostics::DiagnosticSourceSanitizer`] before attachment.
+//!
+//! ```
+//! use langchainx::{diagnostics::DiagnosticResultExt, tools::ToolError};
+//!
+//! fn validate_input(input: &str) -> Result<(), ToolError> {
+//!     if input.is_empty() {
+//!         return Err(ToolError::InvalidInput("input cannot be empty".to_owned()));
+//!     }
+//!     Ok(())
+//! }
+//!
+//! let report = validate_input("").into_diagnostic_result().unwrap_err();
+//! assert!(format!("{report:?}").contains("input cannot be empty"));
+//! ```
 #![deny(missing_docs)]
 // langchainx — thin re-export facade over extracted crates.
 // All original source code lives in crates/langchainx-*.
