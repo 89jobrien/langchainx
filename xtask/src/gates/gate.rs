@@ -5,7 +5,21 @@
 
 use crate::trace;
 use anyhow::Result;
+use langchainx_diagnostics::{Diagnostic, miette};
+use thiserror::Error;
 use xshell::Shell;
+
+#[derive(Debug, Diagnostic, Error)]
+#[error("{operation} gate failed: {source:#}")]
+#[diagnostic(
+    code(xtask::gate::failed),
+    help("inspect the gate output, correct the reported failure, and rerun the gate")
+)]
+struct GateFailure {
+    operation: &'static str,
+    #[source]
+    source: anyhow::Error,
+}
 
 /// A single quality gate: a name and a function to run.
 pub struct Gate {
@@ -28,7 +42,11 @@ impl Gate {
             }
             Err(e) => {
                 trace::trace_gate_error(id, &format!("{e:#}"));
-                Err(e)
+                Err(GateFailure {
+                    operation: self.name,
+                    source: e,
+                }
+                .into())
             }
         }
     }
@@ -40,4 +58,32 @@ pub fn run_gates(sh: &Shell, gates: &[Gate]) -> Result<()> {
         gate.run(sh)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn failing_gate(_shell: &Shell) -> Result<()> {
+        anyhow::bail!("compiler exited with status 1")
+    }
+
+    #[test]
+    fn gate_wrapper_preserves_miette_context() {
+        let shell = Shell::new().expect("test shell");
+        let error = Gate::new("compile", failing_gate)
+            .run(&shell)
+            .expect_err("gate must fail");
+        let failure = error
+            .downcast_ref::<GateFailure>()
+            .expect("typed gate diagnostic");
+
+        assert_eq!(failure.operation, "compile");
+        assert!(
+            failure
+                .to_string()
+                .contains("compiler exited with status 1")
+        );
+        assert!(langchainx_diagnostics::Diagnostic::code(failure).is_some());
+    }
 }
