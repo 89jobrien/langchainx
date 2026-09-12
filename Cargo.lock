@@ -4572,6 +4572,7 @@ version = "0.4.6"
 dependencies = [
  "async-trait",
  "futures",
+ "langchainx-diagnostics",
  "log",
  "serde",
  "serde_json",
