@@ -86,6 +86,10 @@ pub enum QwenError {
     DuplicateCustomIdError(String),
 
     #[error("Qwen API error: Model not found - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::model_not_found_error),
+        help("verify the model identifier and account access")
+    )]
     /// The requested model could not be found.
     ModelNotFoundError(String),
 
@@ -130,18 +134,34 @@ pub enum QwenError {
     InternalAlgorithmError(String),
 
     #[error("Qwen API error: Timeout - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::timeout_error),
+        help("retry with backoff or reduce the request workload")
+    )]
     /// Qwen timed out while processing the request.
     TimeoutError(String),
 
     #[error("Qwen API error: Rewrite failed - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::rewrite_failed_error),
+        help("inspect the rewrite input and application configuration")
+    )]
     /// Qwen failed to rewrite the request.
     RewriteFailedError(String),
 
     #[error("Qwen API error: Retrieval failed - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::retrieval_failed_error),
+        help("verify the retrieval source and application configuration")
+    )]
     /// Qwen failed to retrieve required data.
     RetrievalFailedError(String),
 
     #[error("Qwen API error: Application process failed - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::app_process_failed_error),
+        help("inspect the application input and processing configuration")
+    )]
     /// Application-level request processing failed.
     AppProcessFailedError(String),
 
@@ -154,6 +174,10 @@ pub enum QwenError {
     ModelServiceFailedError(String),
 
     #[error("Qwen API error: Plugin invocation failed - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::invoke_plugin_failed_error),
+        help("verify the plugin configuration and input")
+    )]
     /// A plugin invoked by Qwen failed.
     InvokePluginFailedError(String),
 }
@@ -263,6 +287,53 @@ mod tests {
                 QwenError::ModelServiceFailedError("service".to_owned()),
                 "langchainx::llm::qwen::model_service_failed_error",
                 "retry the model service request with backoff",
+            ),
+        ];
+
+        let mut codes = std::collections::HashSet::new();
+        for (error, expected_code, expected_help) in cases {
+            let code = error.code().expect("diagnostic code").to_string();
+            assert_eq!(code, expected_code);
+            assert!(codes.insert(code), "diagnostic codes must be unique");
+            assert_eq!(
+                error.help().map(|help| help.to_string()).as_deref(),
+                Some(expected_help)
+            );
+        }
+    }
+
+    #[test]
+    fn qwen_workflow_errors_have_diagnostic_codes() {
+        let cases = [
+            (
+                QwenError::ModelNotFoundError("missing".to_owned()),
+                "langchainx::llm::qwen::model_not_found_error",
+                "verify the model identifier and account access",
+            ),
+            (
+                QwenError::TimeoutError("timeout".to_owned()),
+                "langchainx::llm::qwen::timeout_error",
+                "retry with backoff or reduce the request workload",
+            ),
+            (
+                QwenError::RewriteFailedError("rewrite".to_owned()),
+                "langchainx::llm::qwen::rewrite_failed_error",
+                "inspect the rewrite input and application configuration",
+            ),
+            (
+                QwenError::RetrievalFailedError("retrieval".to_owned()),
+                "langchainx::llm::qwen::retrieval_failed_error",
+                "verify the retrieval source and application configuration",
+            ),
+            (
+                QwenError::AppProcessFailedError("application".to_owned()),
+                "langchainx::llm::qwen::app_process_failed_error",
+                "inspect the application input and processing configuration",
+            ),
+            (
+                QwenError::InvokePluginFailedError("plugin".to_owned()),
+                "langchainx::llm::qwen::invoke_plugin_failed_error",
+                "verify the plugin configuration and input",
             ),
         ];
 
