@@ -8,6 +8,7 @@ description = "Semantic routing for langchainx"
 
 [dependencies]
 langchainx-core      = { path = "../langchainx-core" }
+langchainx-diagnostics = { path = "../langchainx-diagnostics" }
 langchainx-embedding = { path = "../langchainx-embedding" }
 langchainx-chain     = { path = "../langchainx-chain" }
 langchainx-llm       = { path = "../langchainx-llm" }

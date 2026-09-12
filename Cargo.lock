@@ -4744,6 +4744,7 @@ dependencies = [
  "futures-util",
  "langchainx-chain",
  "langchainx-core",
+ "langchainx-diagnostics",
  "langchainx-embedding",
  "langchainx-llm",
  "langchainx-prompt",
