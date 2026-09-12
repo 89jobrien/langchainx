@@ -8,3 +8,8 @@ pub mod openapi;
 
 #[cfg(feature = "mcp-toolkit")]
 pub mod mcp;
+
+#[cfg(all(test, not(feature = "mcp-toolkit")))]
+#[allow(dead_code)]
+#[path = "mcp/error.rs"]
+mod mcp_error_test;
