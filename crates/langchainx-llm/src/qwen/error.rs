@@ -22,22 +22,42 @@ pub enum QwenError {
     InvalidApiKeyError(String),
 
     #[error("Qwen API error: Network error - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::network_error),
+        help("verify network connectivity and retry the request")
+    )]
     /// A network operation failed.
     NetworkError(String),
 
     #[error("Qwen API error: Model Unavailable - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::model_unavailable_error),
+        help("retry later or select an available model")
+    )]
     /// The requested model was temporarily unavailable.
     ModelUnavailableError(String),
 
     #[error("Qwen API error: Rate limit exceeded - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::model_serving_error),
+        help("retry the model request with backoff")
+    )]
     /// The model-serving service rejected or failed the request.
     ModelServingError(String),
 
     #[error("Qwen API error: Internal error - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::internal_error),
+        help("retry later and inspect DashScope service status")
+    )]
     /// Qwen reported an internal error.
     InternalError(String),
 
     #[error("Qwen API error: System error - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::system_error),
+        help("retry later and inspect DashScope service status")
+    )]
     /// Qwen reported a system-level error.
     SystemError(String),
 
@@ -70,6 +90,10 @@ pub enum QwenError {
     ModelNotFoundError(String),
 
     #[error("Qwen API error: Connection error - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::api_connection_error),
+        help("verify the API endpoint and network connectivity, then retry")
+    )]
     /// The client could not connect to the API.
     APIConnectionError(String),
 
@@ -98,6 +122,10 @@ pub enum QwenError {
     CommodityNotPurchasedError(String),
 
     #[error("Qwen API error: Internal algorithm error - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::internal_algorithm_error),
+        help("retry later and report the failure if it persists")
+    )]
     /// Qwen's internal inference algorithm failed.
     InternalAlgorithmError(String),
 
@@ -118,6 +146,10 @@ pub enum QwenError {
     AppProcessFailedError(String),
 
     #[error("Qwen API error: Model service failed - {0}")]
+    #[diagnostic(
+        code(langchainx::llm::qwen::model_service_failed_error),
+        help("retry the model service request with backoff")
+    )]
     /// The model service failed while processing the request.
     ModelServiceFailedError(String),
 
@@ -174,6 +206,63 @@ mod tests {
                 QwenError::CommodityNotPurchasedError("not purchased".to_owned()),
                 "langchainx::llm::qwen::commodity_not_purchased_error",
                 "purchase or enable the requested model service",
+            ),
+        ];
+
+        let mut codes = std::collections::HashSet::new();
+        for (error, expected_code, expected_help) in cases {
+            let code = error.code().expect("diagnostic code").to_string();
+            assert_eq!(code, expected_code);
+            assert!(codes.insert(code), "diagnostic codes must be unique");
+            assert_eq!(
+                error.help().map(|help| help.to_string()).as_deref(),
+                Some(expected_help)
+            );
+        }
+    }
+
+    #[test]
+    fn qwen_service_errors_have_diagnostic_codes() {
+        let cases = [
+            (
+                QwenError::NetworkError("network".to_owned()),
+                "langchainx::llm::qwen::network_error",
+                "verify network connectivity and retry the request",
+            ),
+            (
+                QwenError::ModelUnavailableError("unavailable".to_owned()),
+                "langchainx::llm::qwen::model_unavailable_error",
+                "retry later or select an available model",
+            ),
+            (
+                QwenError::ModelServingError("serving".to_owned()),
+                "langchainx::llm::qwen::model_serving_error",
+                "retry the model request with backoff",
+            ),
+            (
+                QwenError::InternalError("internal".to_owned()),
+                "langchainx::llm::qwen::internal_error",
+                "retry later and inspect DashScope service status",
+            ),
+            (
+                QwenError::SystemError("system".to_owned()),
+                "langchainx::llm::qwen::system_error",
+                "retry later and inspect DashScope service status",
+            ),
+            (
+                QwenError::APIConnectionError("connection".to_owned()),
+                "langchainx::llm::qwen::api_connection_error",
+                "verify the API endpoint and network connectivity, then retry",
+            ),
+            (
+                QwenError::InternalAlgorithmError("algorithm".to_owned()),
+                "langchainx::llm::qwen::internal_algorithm_error",
+                "retry later and report the failure if it persists",
+            ),
+            (
+                QwenError::ModelServiceFailedError("service".to_owned()),
+                "langchainx::llm::qwen::model_service_failed_error",
+                "retry the model service request with backoff",
             ),
         ];
 
