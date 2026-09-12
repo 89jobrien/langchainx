@@ -8,6 +8,7 @@ description = "Embedding backends for langchainx"
 
 [dependencies]
 langchainx-core  = { path = "../langchainx-core" }
+langchainx-diagnostics = { path = "../langchainx-diagnostics" }
 async-trait      = "0.1.80"
 async-openai     = "0.28.1"
 reqwest          = { version = "0.12", features = ["json", "stream"] }
