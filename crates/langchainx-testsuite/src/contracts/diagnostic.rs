@@ -44,7 +44,10 @@ where
 mod tests {
     use std::fmt;
 
-    use langchainx_diagnostics::{Diagnostic, NamedSource, Severity, SourceCode};
+    use langchainx_diagnostics::{
+        DefaultDiagnosticSourceSanitizer, Diagnostic, DiagnosticSourceKind,
+        DiagnosticSourceSanitizer, NamedSource, Severity, SourceCode,
+    };
 
     use super::{
         assert_diagnostic_code_prefix, assert_diagnostic_has_help, assert_diagnostic_has_source,
@@ -85,7 +88,9 @@ mod tests {
     #[test]
     fn diagnostic_contract_helpers_accept_valid_metadata() {
         let diagnostic = ValidDiagnostic {
-            source: NamedSource::new("fixture", "safe fixture".to_owned()),
+            source: DefaultDiagnosticSourceSanitizer::default()
+                .sanitize(DiagnosticSourceKind::Other, "fixture", "safe fixture")
+                .into_source(),
         };
 
         assert_diagnostic_code_prefix(&diagnostic, "langchainx::");

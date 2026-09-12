@@ -105,7 +105,13 @@ impl Diagnostic for LangChainError {
 
 #[cfg(test)]
 mod tests {
-    use langchainx_diagnostics::{Diagnostic, NamedSource, Severity, SourceSpan, miette};
+    use std::fmt;
+
+    use langchainx_diagnostics::{
+        DefaultDiagnosticSourceSanitizer, Diagnostic, DiagnosticSourceKind,
+        DiagnosticSourceSanitizer, NamedSource, Severity, SourceCode, SourceSpan, miette,
+        miette::LabeledSpan,
+    };
     use thiserror::Error;
 
     use super::LangChainError;
@@ -115,30 +121,61 @@ mod tests {
     #[diagnostic(code(langchainx::test::leaf))]
     struct LeafDiagnostic;
 
-    #[derive(Debug, Diagnostic, Error)]
+    #[derive(Debug, Error)]
     #[error("inner diagnostic")]
-    #[diagnostic(
-        code(langchainx::test::inner),
-        severity(Warning),
-        help("inner help"),
-        url("https://example.com/diagnostics/inner")
-    )]
     struct InnerDiagnostic {
-        #[source_code]
         source: NamedSource<String>,
-        #[label("invalid input")]
         span: SourceSpan,
-        #[related]
         related: Vec<LeafDiagnostic>,
         #[source]
-        #[diagnostic_source]
         cause: LeafDiagnostic,
+    }
+
+    impl Diagnostic for InnerDiagnostic {
+        fn code<'a>(&'a self) -> Option<Box<dyn fmt::Display + 'a>> {
+            Some(Box::new("langchainx::test::inner"))
+        }
+
+        fn severity(&self) -> Option<Severity> {
+            Some(Severity::Warning)
+        }
+
+        fn help<'a>(&'a self) -> Option<Box<dyn fmt::Display + 'a>> {
+            Some(Box::new("inner help"))
+        }
+
+        fn url<'a>(&'a self) -> Option<Box<dyn fmt::Display + 'a>> {
+            Some(Box::new("https://example.com/diagnostics/inner"))
+        }
+
+        fn source_code(&self) -> Option<&dyn SourceCode> {
+            Some(&self.source)
+        }
+
+        fn labels(&self) -> Option<Box<dyn Iterator<Item = LabeledSpan> + '_>> {
+            Some(Box::new(std::iter::once(LabeledSpan::new_with_span(
+                Some("invalid input".to_owned()),
+                self.span,
+            ))))
+        }
+
+        fn related<'a>(&'a self) -> Option<Box<dyn Iterator<Item = &'a dyn Diagnostic> + 'a>> {
+            Some(Box::new(
+                self.related.iter().map(|item| item as &dyn Diagnostic),
+            ))
+        }
+
+        fn diagnostic_source(&self) -> Option<&dyn Diagnostic> {
+            Some(&self.cause)
+        }
     }
 
     #[test]
     fn langchain_error_delegates_inner_diagnostic() {
         let error = LangChainError::Agent(Box::new(InnerDiagnostic {
-            source: NamedSource::new("input.txt", "bad input".to_owned()),
+            source: DefaultDiagnosticSourceSanitizer::default()
+                .sanitize(DiagnosticSourceKind::Other, "input.txt", "bad input")
+                .into_source(),
             span: (0, 3).into(),
             related: vec![LeafDiagnostic],
             cause: LeafDiagnostic,
