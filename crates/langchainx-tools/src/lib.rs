@@ -40,7 +40,7 @@ pub use minibox::MiniboxTool;
 
 pub mod shell;
 
-#[cfg(any(feature = "openapi-toolkit", feature = "mcp-toolkit"))]
+#[cfg(any(feature = "openapi-toolkit", feature = "mcp-toolkit", test))]
 pub mod toolkits;
 
 pub mod cargo;

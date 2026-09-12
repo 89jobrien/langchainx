@@ -8,6 +8,7 @@ description = "Tool traits and implementations for langchainx"
 
 [dependencies]
 langchainx-core = { path = "../langchainx-core" }
+langchainx-diagnostics = { path = "../langchainx-diagnostics" }
 async-trait     = "0.1.80"
 thiserror       = "2.0.0"
 serde           = { version = "1.0", features = ["derive"] }

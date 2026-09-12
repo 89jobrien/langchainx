@@ -1,12 +1,35 @@
 use std::collections::HashSet;
 
+use langchainx_diagnostics::{Diagnostic, miette};
+use thiserror::Error;
+
 pub(crate) const MAX_TOOL_NAME_BYTES: usize = 64;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Diagnostic, Error, PartialEq, Eq)]
 pub(crate) enum ToolNameError {
+    #[error("tool name is empty after normalization")]
+    #[diagnostic(
+        code(langchainx::tools::tool_name::empty),
+        help("provide a tool name containing at least one ASCII letter or digit")
+    )]
     Empty,
+    #[error("tool name contains non-ASCII characters")]
+    #[diagnostic(
+        code(langchainx::tools::tool_name::non_ascii),
+        help("use only ASCII letters, digits, and separators in tool names")
+    )]
     NonAscii,
+    #[error("tool name exceeds the {limit}-byte limit")]
+    #[diagnostic(
+        code(langchainx::tools::tool_name::too_long),
+        help("shorten the tool name and optional prefix to fit the byte limit")
+    )]
     TooLong { limit: usize },
+    #[error("duplicate normalized tool name: {0}")]
+    #[diagnostic(
+        code(langchainx::tools::tool_name::duplicate),
+        help("assign unique tool names after case and punctuation normalization")
+    )]
     Duplicate(String),
 }
 
@@ -101,7 +124,36 @@ fn normalize_component(component: &str) -> Result<String, ToolNameError> {
 
 #[cfg(test)]
 mod tests {
+    use langchainx_diagnostics::Diagnostic;
+
     use super::{ToolNameError, normalize_tool_name, normalize_unique_tool_names};
+
+    #[test]
+    fn tool_name_errors_expose_diagnostic_metadata() {
+        let cases = [
+            (ToolNameError::Empty, "langchainx::tools::tool_name::empty"),
+            (
+                ToolNameError::NonAscii,
+                "langchainx::tools::tool_name::non_ascii",
+            ),
+            (
+                ToolNameError::TooLong { limit: 64 },
+                "langchainx::tools::tool_name::too_long",
+            ),
+            (
+                ToolNameError::Duplicate("search".to_owned()),
+                "langchainx::tools::tool_name::duplicate",
+            ),
+        ];
+
+        let mut codes = std::collections::HashSet::new();
+        for (error, expected_code) in cases {
+            let code = error.code().expect("diagnostic code").to_string();
+            assert_eq!(code, expected_code);
+            assert!(codes.insert(code), "diagnostic codes must be unique");
+            assert!(error.help().is_some());
+        }
+    }
 
     #[test]
     fn normalizes_case_and_punctuation_to_snake_case() {
