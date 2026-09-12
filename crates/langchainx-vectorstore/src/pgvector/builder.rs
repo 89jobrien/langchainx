@@ -88,6 +88,18 @@ mod tests {
                 .contains("Unsupported HNSW distance function")
         );
     }
+
+    #[test]
+    fn connection_errors_omit_credentials() {
+        let secret = "pgvector-secret-value";
+        let connection_url = format!("postgres://dbuser:{secret}@127.0.0.1:notaport/langchain");
+        let raw_error = format!("failed to connect to {connection_url}");
+        let message = sanitize_connection_error(&connection_url, &raw_error);
+
+        assert!(!message.contains(secret));
+        assert!(!message.contains("dbuser"));
+        assert!(!message.contains(&connection_url));
+    }
 }
 
 impl Default for StoreBuilder<PgFilter> {
@@ -237,7 +249,9 @@ impl StoreBuilder<PgFilter> {
                 let new_pool = PgPoolOptions::new()
                     .connect(&connection_url)
                     .await
-                    .map_err(|e| format!("Failed to create a new connection pool: {}", e))?;
+                    .map_err(|error| {
+                        sanitize_connection_error(&connection_url, &error.to_string())
+                    })?;
                 Ok(new_pool)
             }
         }
@@ -396,6 +410,10 @@ impl StoreBuilder<PgFilter> {
 
         Ok(())
     }
+}
+
+fn sanitize_connection_error(_connection_url: &str, _error: &str) -> String {
+    "Failed to create a new PostgreSQL connection pool".to_owned()
 }
 
 fn validate_postgres_identifier(identifier: &str) -> Result<(), Box<dyn Error>> {
