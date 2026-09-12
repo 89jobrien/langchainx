@@ -6,6 +6,8 @@ pub mod agent;
 pub mod chain;
 /// Contracts for bidirectional provider schema conversions.
 pub mod conversion;
+/// Reusable assertions for structured diagnostic metadata.
+pub mod diagnostic;
 /// Contracts for deterministic embedding dimensions and empty batches.
 pub mod embedder;
 /// Contracts for generation, invocation, and message formatting.

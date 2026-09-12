@@ -10,6 +10,7 @@ description = "Reusable conformance contracts and deterministic test doubles for
 langchainx-agent = { path = "../langchainx-agent" }
 langchainx-chain = { path = "../langchainx-chain" }
 langchainx-core = { path = "../langchainx-core" }
+langchainx-diagnostics = { path = "../langchainx-diagnostics" }
 langchainx-embedding = { path = "../langchainx-embedding" }
 langchainx-llm = { path = "../langchainx-llm" }
 langchainx-loaders = { path = "../langchainx-loaders" }

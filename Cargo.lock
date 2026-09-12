@@ -4766,6 +4766,7 @@ dependencies = [
  "langchainx-agent",
  "langchainx-chain",
  "langchainx-core",
+ "langchainx-diagnostics",
  "langchainx-embedding",
  "langchainx-llm",
  "langchainx-loaders",
