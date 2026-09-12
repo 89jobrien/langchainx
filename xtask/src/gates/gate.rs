@@ -43,6 +43,28 @@ pub(super) fn compile_gate_failure(
     .into()
 }
 
+#[derive(Debug, Diagnostic, Error)]
+#[error("{operation} failed: {details}")]
+#[diagnostic(
+    code(xtask::gate::validation_failed),
+    help("correct the validation finding and rerun this gate")
+)]
+struct ValidationGateFailure {
+    operation: &'static str,
+    details: String,
+}
+
+pub(super) fn validation_gate_failure(
+    operation: &'static str,
+    error: impl std::fmt::Display,
+) -> anyhow::Error {
+    ValidationGateFailure {
+        operation,
+        details: error.to_string(),
+    }
+    .into()
+}
+
 /// A single quality gate: a name and a function to run.
 pub struct Gate {
     pub name: &'static str,
@@ -117,6 +139,17 @@ mod tests {
 
             assert!(message.contains(operation));
             assert!(message.contains("compiler exited with status 1"));
+        }
+    }
+
+    #[test]
+    fn validation_gate_failures_render_operation_context() {
+        for operation in ["dependency audit", "release tests"] {
+            let error = validation_gate_failure(operation, "validation exited with status 1");
+            let message = error.to_string();
+
+            assert!(message.contains(operation));
+            assert!(message.contains("validation exited with status 1"));
         }
     }
 }

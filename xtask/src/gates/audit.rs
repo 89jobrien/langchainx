@@ -1,11 +1,13 @@
 //! audit — cargo-deny advisory gate.
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use xshell::{Shell, cmd};
+
+use super::gate::validation_gate_failure;
 
 /// `cargo deny check advisories`
 pub fn audit(sh: &Shell) -> Result<()> {
     cmd!(sh, "cargo deny check advisories")
         .run()
-        .context("cargo deny advisories failed")
+        .map_err(|error| validation_gate_failure("dependency audit", error))
 }
