@@ -1,8 +1,13 @@
 //! Internal Qwen error and streaming-response parsing.
+use langchainx_diagnostics::{
+    DefaultDiagnosticSourceSanitizer, DiagnosticSourceKind, DiagnosticSourceSanitizer,
+};
+
 use crate::{QwenError, language_models::LLMError};
 
 /// Parse error from JSON response and return appropriate QwenError
 pub(crate) fn parse_error_response(code: &str, message: &str) -> LLMError {
+    let message = sanitize_provider_message(message);
     match code {
         // 400 errors
         "InvalidParameter" | "invalid_parameter_error" => {
@@ -77,5 +82,31 @@ pub(crate) fn parse_error_response(code: &str, message: &str) -> LLMError {
             "Unknown error code: {}, message: {}",
             code, message
         ))),
+    }
+}
+
+fn sanitize_provider_message(message: &str) -> String {
+    DefaultDiagnosticSourceSanitizer::default()
+        .sanitize(DiagnosticSourceKind::ModelOutput, "qwen-error", message)
+        .source()
+        .inner()
+        .clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_error_response;
+
+    #[test]
+    fn qwen_provider_errors_omit_secrets() {
+        let secret = "qwen-secret-value";
+        let error = parse_error_response(
+            "InvalidParameter",
+            &format!("request rejected: api_key={secret}"),
+        );
+        let message = error.to_string();
+
+        assert!(!message.contains(secret));
+        assert!(!message.contains("api_key="));
     }
 }
