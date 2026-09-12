@@ -1,4 +1,5 @@
 use miette::NamedSource;
+use url::Url;
 
 const DEFAULT_MAX_SOURCE_BYTES: usize = 8 * 1024;
 const DEFAULT_MAX_SOURCE_LINES: usize = 100;
@@ -12,6 +13,7 @@ const CREDENTIAL_KEYS: [(&str, &str); 8] = [
     ("cookie", "COOKIE"),
     ("appid", "APPID"),
 ];
+const CREDENTIAL_ALIASES: [(&str, &str); 2] = [("x-api-key", "API_KEY"), ("set-cookie", "COOKIE")];
 
 /// Identifies the kind of source text being attached to a diagnostic.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -117,12 +119,20 @@ impl DefaultDiagnosticSourceSanitizer {
 impl DiagnosticSourceSanitizer for DefaultDiagnosticSourceSanitizer {
     fn sanitize(
         &self,
-        _kind: DiagnosticSourceKind,
+        kind: DiagnosticSourceKind,
         name: &str,
         source: &str,
     ) -> SanitizedDiagnosticSource {
         let normalized = source.replace("\r\n", "\n").replace('\r', "\n");
-        let redacted = redact_credentials(&normalized);
+        let safe_source = if has_disallowed_control(&normalized) {
+            "[REDACTED_CONTROL_SEQUENCE]".to_owned()
+        } else {
+            match kind {
+                DiagnosticSourceKind::Url => sanitize_url(&normalized),
+                _ => normalized,
+            }
+        };
+        let redacted = redact_credentials(&safe_source);
         let (mut text, mut truncated) = truncate_lines(&redacted, self.limits.max_lines());
         if text.len() > self.limits.max_bytes() {
             let mut boundary = self.limits.max_bytes();
@@ -140,36 +150,90 @@ impl DiagnosticSourceSanitizer for DefaultDiagnosticSourceSanitizer {
     }
 }
 
-fn redact_credentials(source: &str) -> String {
+fn has_disallowed_control(source: &str) -> bool {
     source
-        .split_inclusive('\n')
-        .map(redact_credential_line)
-        .collect()
+        .chars()
+        .any(|character| character.is_control() && character != '\n' && character != '\t')
 }
 
-fn redact_credential_line(line: &str) -> String {
+fn sanitize_url(source: &str) -> String {
+    let Ok(mut parsed) = Url::parse(source.trim()) else {
+        return "[INVALID_URL]".to_owned();
+    };
+    if parsed.set_username("").is_err() || parsed.set_password(None).is_err() {
+        return "[INVALID_URL]".to_owned();
+    }
+    parsed.set_query(None);
+    parsed.set_fragment(None);
+    parsed.to_string()
+}
+
+fn redact_credentials(source: &str) -> String {
+    let mut output = String::new();
+    let mut continuation = None;
+    for line in source.split_inclusive('\n') {
+        if let Some(token) = continuation
+            && line.starts_with(char::is_whitespace)
+        {
+            let newline = if line.ends_with('\n') { "\n" } else { "" };
+            output.push_str(&format!("[REDACTED_{token}]{newline}"));
+            continue;
+        }
+        let (redacted, pending) = redact_credential_line(line);
+        output.push_str(&redacted);
+        continuation = pending;
+    }
+    output
+}
+
+fn redact_credential_line(line: &str) -> (String, Option<&'static str>) {
     let (body, newline) = line
         .strip_suffix('\n')
         .map_or((line, ""), |body| (body, "\n"));
     let value = body.trim_start();
     let indent = &body[..body.len() - value.len()];
+    let lowercase = value.to_ascii_lowercase();
 
-    for (key, token) in CREDENTIAL_KEYS {
-        let Some(prefix) = value.get(..key.len()) else {
-            continue;
-        };
-        if !prefix.eq_ignore_ascii_case(key) {
-            continue;
-        }
-        let separator = value[key.len()..].chars().next();
-        if separator.is_some_and(|character| {
-            character == '=' || character == ':' || character.is_ascii_whitespace()
-        }) {
-            return format!("{indent}{prefix}=[REDACTED_{token}]{newline}");
+    for (key, token) in CREDENTIAL_KEYS.into_iter().chain(CREDENTIAL_ALIASES) {
+        for (offset, _) in lowercase.match_indices(key) {
+            if let Some(needs_continuation) = credential_key_at(value, offset, key.len()) {
+                let pending = needs_continuation.then_some(token);
+                return (format!("{indent}[REDACTED_{token}]{newline}"), pending);
+            }
         }
     }
 
-    line.to_owned()
+    (line.to_owned(), None)
+}
+
+fn credential_key_at(value: &str, offset: usize, key_len: usize) -> Option<bool> {
+    let before = value[..offset].chars().next_back();
+    if before.is_some_and(|character| character.is_ascii_alphanumeric()) {
+        return None;
+    }
+
+    let identifier_end = value[offset + key_len..]
+        .char_indices()
+        .take_while(|(_, character)| {
+            character.is_ascii_alphanumeric() || matches!(character, '_' | '-' | '.')
+        })
+        .last()
+        .map_or(offset + key_len, |(index, character)| {
+            offset + key_len + index + character.len_utf8()
+        });
+    let remainder = &value[identifier_end..];
+    let after_key = remainder
+        .strip_prefix(['"', '\''])
+        .unwrap_or(remainder)
+        .trim_start();
+    if let Some(value) = after_key.strip_prefix(['=', ':']) {
+        return Some(value.trim_matches([' ', '\t', '"', '\'']).is_empty());
+    }
+    remainder
+        .chars()
+        .next()
+        .is_some_and(char::is_whitespace)
+        .then_some(after_key.is_empty())
 }
 
 fn truncate_lines(source: &str, max_lines: usize) -> (String, bool) {

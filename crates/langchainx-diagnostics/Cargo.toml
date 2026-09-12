@@ -9,3 +9,4 @@ repository.workspace  = true
 [dependencies]
 miette.workspace    = true
 thiserror           = "2.0.0"
+url                 = "2.5.0"

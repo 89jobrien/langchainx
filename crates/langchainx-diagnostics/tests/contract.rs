@@ -68,3 +68,105 @@ fn source_sanitizer_redacts_credentials() {
         assert!(text.contains(replacement));
     }
 }
+
+#[test]
+fn url_sources_strip_credentials_query_and_fragment() {
+    let source = "https://user:pass@example.com:8443/path/to/item?api_key=secret#fragment";
+    let sanitized = DefaultDiagnosticSourceSanitizer::default().sanitize(
+        DiagnosticSourceKind::Url,
+        "request-url",
+        source,
+    );
+    let text = sanitized.source().inner();
+
+    assert_eq!(text, "https://example.com:8443/path/to/item");
+    assert!(!text.chars().any(char::is_control));
+
+    let controlled = DefaultDiagnosticSourceSanitizer::default().sanitize(
+        DiagnosticSourceKind::Url,
+        "request-url",
+        "https://user:pass@example.com/\u{009d}token=secret\u{009c}",
+    );
+    assert_eq!(controlled.source().inner(), "[REDACTED_CONTROL_SEQUENCE]");
+}
+
+#[test]
+fn url_sources_reject_malformed_authorities() {
+    let sanitizer = DefaultDiagnosticSourceSanitizer::default();
+    let scheme_relative = sanitizer.sanitize(
+        DiagnosticSourceKind::Url,
+        "request-url",
+        "//user:pass@example.com/path",
+    );
+    let malformed = sanitizer.sanitize(
+        DiagnosticSourceKind::Url,
+        "request-url",
+        "https:////user:pass@example.com/path",
+    );
+    let ambiguous_password = sanitizer.sanitize(
+        DiagnosticSourceKind::Url,
+        "request-url",
+        "https://user:password",
+    );
+    let bracketed_password = sanitizer.sanitize(
+        DiagnosticSourceKind::Url,
+        "request-url",
+        "https://[user:password]/",
+    );
+    let multiline_userinfo = sanitizer.sanitize(
+        DiagnosticSourceKind::Url,
+        "request-url",
+        "https://sensitive-user\n:password@example.com/",
+    );
+
+    assert_eq!(scheme_relative.source().inner(), "[INVALID_URL]");
+    assert_eq!(malformed.source().inner(), "https://example.com/path");
+    assert_eq!(ambiguous_password.source().inner(), "[INVALID_URL]");
+    assert_eq!(bracketed_password.source().inner(), "[INVALID_URL]");
+    assert_eq!(multiline_userinfo.source().inner(), "https://example.com/");
+}
+
+#[test]
+fn controls_are_removed_from_non_url_sources() {
+    let source = "safe\u{1b}]0;api_key=osc-secret\u{7}tail\u{1b}[31mred\u{1b}[31";
+    let sanitized = DefaultDiagnosticSourceSanitizer::default().sanitize(
+        DiagnosticSourceKind::Other,
+        "terminal.txt",
+        source,
+    );
+
+    assert_eq!(sanitized.source().inner(), "[REDACTED_CONTROL_SEQUENCE]");
+
+    let c1 = DefaultDiagnosticSourceSanitizer::default().sanitize(
+        DiagnosticSourceKind::Other,
+        "c1.txt",
+        "safe\u{009d}token=c1-secret\u{009c}tail",
+    );
+    assert_eq!(c1.source().inner(), "[REDACTED_CONTROL_SEQUENCE]");
+}
+
+#[test]
+fn embedded_credential_assignments_redact_the_whole_line() {
+    let source = "prefix token=embedded-secret suffix\n{\"api_key\": \"json-secret\"}\nX-Api-Key: header-secret\nSet-Cookie: cookie-secret\nOPENAI_API_KEY=openai-secret\nclient_secret=client-secret\naccess_token=access-secret\nAWS_SECRET_ACCESS_KEY=aws-secret\nREFRESH_TOKEN_VALUE=refresh-secret\nAuthorization:\n first continuation-secret\n second continuation-secret";
+    let sanitized = DefaultDiagnosticSourceSanitizer::default().sanitize(
+        DiagnosticSourceKind::Configuration,
+        "embedded.txt",
+        source,
+    );
+    let text = sanitized.source().inner();
+
+    for secret in [
+        "embedded-secret",
+        "json-secret",
+        "header-secret",
+        "cookie-secret",
+        "openai-secret",
+        "client-secret",
+        "access-secret",
+        "aws-secret",
+        "refresh-secret",
+        "continuation-secret",
+    ] {
+        assert!(!text.contains(secret));
+    }
+}
