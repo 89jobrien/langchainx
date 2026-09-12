@@ -4708,6 +4708,7 @@ name = "langchainx-output-parsers"
 version = "0.4.6"
 dependencies = [
  "async-trait",
+ "langchainx-diagnostics",
  "log",
  "regex",
  "thiserror 2.0.18",
