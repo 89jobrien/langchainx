@@ -58,16 +58,28 @@ pub enum EmbedderError {
 
     #[cfg(feature = "ollama")]
     #[error("Ollama error: {0}")]
+    #[diagnostic(
+        code(langchainx::embedding::ollama_error),
+        help("verify the Ollama endpoint and requested local embedding model")
+    )]
     /// The Ollama client returned an error.
     OllamaError(#[from] OllamaError),
 
     #[cfg(feature = "mistralai")]
     #[error("MistralAI Client error: {0}")]
+    #[diagnostic(
+        code(langchainx::embedding::mistral_ai_client_error),
+        help("configure a valid Mistral API key and client settings")
+    )]
     /// The Mistral AI client could not be configured.
     MistralAIClientError(#[from] ClientError),
 
     #[cfg(feature = "mistralai")]
     #[error("MistralAI API error: {0}")]
+    #[diagnostic(
+        code(langchainx::embedding::mistral_ai_api_error),
+        help("inspect the Mistral embedding request and retry if appropriate")
+    )]
     /// The Mistral AI API returned an error.
     MistralAIApiError(#[from] ApiError),
 }
@@ -110,6 +122,39 @@ mod tests {
             (
                 EmbedderError::FastEmbedError("model unavailable".to_owned()),
                 "langchainx::embedding::fast_embed_error",
+            ),
+        ];
+
+        let mut codes = std::collections::HashSet::new();
+        for (error, expected_code) in cases {
+            let code = error.code().expect("diagnostic code").to_string();
+            assert_eq!(code, expected_code);
+            assert!(codes.insert(code), "diagnostic codes must be unique");
+            assert!(error.help().is_some());
+        }
+    }
+
+    #[cfg(all(feature = "ollama", feature = "mistralai"))]
+    #[test]
+    fn optional_embedder_errors_expose_diagnostic_metadata() {
+        let cases = [
+            (
+                EmbedderError::OllamaError(ollama_rs::error::OllamaError::from(
+                    "model unavailable".to_owned(),
+                )),
+                "langchainx::embedding::ollama_error",
+            ),
+            (
+                EmbedderError::MistralAIClientError(
+                    mistralai_client::v1::error::ClientError::MissingApiKey,
+                ),
+                "langchainx::embedding::mistral_ai_client_error",
+            ),
+            (
+                EmbedderError::MistralAIApiError(mistralai_client::v1::error::ApiError {
+                    message: "rate limited".to_owned(),
+                }),
+                "langchainx::embedding::mistral_ai_api_error",
             ),
         ];
 
