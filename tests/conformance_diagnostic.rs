@@ -1,5 +1,8 @@
 use langchainx::diagnostics::Diagnostic;
+use langchainx_agent::AgentError;
+use langchainx_chain::ChainError;
 use langchainx_embedding::EmbedderError;
+use langchainx_llm::{AnthropicError, language_models::LLMError};
 use langchainx_loaders::{LoaderError, MarkdownSerializerError};
 use langchainx_output_parsers::OutputParserError;
 use langchainx_prompt::PromptError;
@@ -29,4 +32,24 @@ fn core_and_leaf_errors_conform() {
         serde_json::from_str::<serde_json::Value>("{").expect_err("invalid JSON"),
     ));
     assert_leaf_contract(&VectorStoreError::NotFound("document".into()));
+}
+
+#[test]
+fn composed_errors_conform() {
+    let error = AgentError::ChainError(ChainError::LLMError(LLMError::AnthropicError(
+        AnthropicError::RateLimitError("retry later".into()),
+    )));
+
+    assert_leaf_contract(&error);
+    assert_eq!(
+        error.code().map(|code| code.to_string()).as_deref(),
+        Some("langchainx::llm::anthropic::rate_limit_error")
+    );
+
+    let facade_error = langchainx::LangChainError::from(error);
+    assert_leaf_contract(&facade_error);
+    assert_eq!(
+        facade_error.code().map(|code| code.to_string()).as_deref(),
+        Some("langchainx::llm::anthropic::rate_limit_error")
+    );
 }
