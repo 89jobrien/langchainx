@@ -10,12 +10,28 @@
 //! **and** the active conversation differs, [`should_takeover`] returns `true`.
 
 use anyhow::{Context, Result};
+use langchainx_diagnostics::{Diagnostic, miette};
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
     path::{Path, PathBuf},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
+use thiserror::Error;
+
+#[derive(Debug, Diagnostic, Error)]
+enum SessionError {
+    #[error("malformed session file {}: {source}", path.display())]
+    #[diagnostic(
+        code(xtask::session::malformed),
+        help("remove the malformed session file or replace it with valid session JSON")
+    )]
+    Malformed {
+        path: PathBuf,
+        #[source]
+        source: serde_json::Error,
+    },
+}
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -173,8 +189,10 @@ pub fn read_session(path: &Path) -> Result<Option<SessionIdentity>> {
         return Ok(None);
     }
     let text = fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-    let identity =
-        serde_json::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
+    let identity = serde_json::from_str(&text).map_err(|source| SessionError::Malformed {
+        path: path.to_owned(),
+        source,
+    })?;
     Ok(Some(identity))
 }
 
@@ -357,5 +375,20 @@ repository = "https://github.com/alice/myrepo.git"
         let dir = tempdir().unwrap();
         let path = dir.path().join("nonexistent.json");
         assert!(read_session(&path).unwrap().is_none());
+    }
+
+    #[test]
+    fn session_errors_render_actionable_context() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join(SESSION_FILE_NAME);
+        fs::write(&path, "{").unwrap();
+
+        let error = read_session(&path).expect_err("malformed session must fail");
+        let diagnostic = error
+            .downcast_ref::<SessionError>()
+            .expect("typed session diagnostic");
+
+        assert!(diagnostic.to_string().contains(SESSION_FILE_NAME));
+        assert!(langchainx_diagnostics::Diagnostic::help(diagnostic).is_some());
     }
 }
