@@ -21,7 +21,23 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+use langchainx_diagnostics::{Diagnostic, miette};
 use serde::{Deserialize, Serialize};
+use thiserror::Error;
+
+#[derive(Debug, Diagnostic, Error)]
+enum CheckpointError {
+    #[error("malformed checkpoint for {agent_id}: {source}")]
+    #[diagnostic(
+        code(xtask::checkpoint::malformed),
+        help("remove the malformed checkpoint or replace it with valid checkpoint JSON")
+    )]
+    Malformed {
+        agent_id: String,
+        #[source]
+        source: serde_json::Error,
+    },
+}
 
 /// Default maximum age before a checkpoint is considered stale.
 pub const DEFAULT_MAX_AGE: Duration = Duration::from_secs(60 * 60 * 24);
@@ -127,7 +143,10 @@ pub fn checkpoint_read(root: &Path, agent_id: &str) -> Result<Option<AgentCheckp
     let raw = fs::read_to_string(&path)
         .with_context(|| format!("failed to read checkpoint from {path:?}"))?;
     let checkpoint: AgentCheckpoint =
-        serde_json::from_str(&raw).with_context(|| format!("malformed checkpoint at {path:?}"))?;
+        serde_json::from_str(&raw).map_err(|source| CheckpointError::Malformed {
+            agent_id: agent_id.to_owned(),
+            source,
+        })?;
 
     if is_expired(&checkpoint, DEFAULT_MAX_AGE) {
         return Ok(None);
@@ -216,6 +235,22 @@ mod tests {
         let dir = tmp();
         let result = checkpoint_read(dir.path(), "no-such-agent").expect("read");
         assert!(result.is_none());
+    }
+
+    #[test]
+    fn checkpoint_errors_render_actionable_context() {
+        let dir = tmp();
+        let path = checkpoint_path(dir.path(), "broken");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, "{").unwrap();
+
+        let error = checkpoint_read(dir.path(), "broken").expect_err("malformed checkpoint");
+        let diagnostic = error
+            .downcast_ref::<CheckpointError>()
+            .expect("typed checkpoint diagnostic");
+
+        assert!(diagnostic.to_string().contains("broken"));
+        assert!(langchainx_diagnostics::Diagnostic::help(diagnostic).is_some());
     }
 
     #[test]
