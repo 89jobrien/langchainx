@@ -7,6 +7,9 @@ use crate::{
 };
 use async_trait::async_trait;
 use futures::{Stream, StreamExt};
+use langchainx_diagnostics::{
+    DefaultDiagnosticSourceSanitizer, DiagnosticSourceKind, DiagnosticSourceSanitizer,
+};
 use reqwest::Client;
 use serde_json::Value;
 use std::{collections::HashMap, fmt, pin::Pin};
@@ -244,7 +247,7 @@ fn parse_sse_to_json(sse_data: &str) -> Result<Value, LLMError> {
 
 fn parse_error(json: &Value) -> Result<Value, LLMError> {
     let error_type = json["error"]["type"].as_str().unwrap_or("");
-    let message = json["error"]["message"].as_str().unwrap_or("").to_string();
+    let message = sanitize_provider_message(json["error"]["message"].as_str().unwrap_or(""));
     match error_type {
         "invalid_request_error" => Err(AnthropicError::InvalidRequestError(message))?,
         "authentication_error" => Err(AnthropicError::AuthenticationError(message))?,
@@ -257,10 +260,38 @@ fn parse_error(json: &Value) -> Result<Value, LLMError> {
     }
 }
 
+fn sanitize_provider_message(message: &str) -> String {
+    DefaultDiagnosticSourceSanitizer::default()
+        .sanitize(
+            DiagnosticSourceKind::ModelOutput,
+            "anthropic-error",
+            message,
+        )
+        .source()
+        .inner()
+        .clone()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use tokio::test;
+
+    #[test]
+    async fn anthropic_provider_errors_omit_secrets() {
+        let secret = "anthropic-secret-value";
+        let payload = serde_json::json!({
+            "error": {
+                "type": "invalid_request_error",
+                "message": format!("request rejected: api_key={secret}")
+            }
+        });
+        let error = parse_error(&payload).expect_err("error payload must fail");
+        let message = error.to_string();
+
+        assert!(!message.contains(secret));
+        assert!(!message.contains("api_key="));
+    }
 
     #[test]
     #[ignore]
