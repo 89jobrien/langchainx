@@ -4,7 +4,7 @@ use std::error::Error;
 use async_trait::async_trait;
 use serde_json::Value;
 
-use crate::{Tool, ToolError};
+use crate::{Tool, ToolError, sanitize_request_error};
 
 /// Google Search tool backed by SerpApi.
 pub struct SerpApi {
@@ -71,7 +71,12 @@ impl SerpApi {
         if let Some(google_domain) = &self.google_domain {
             url.push_str(&format!("&google_domain={}", google_domain));
         }
-        let results: Value = reqwest::get(&url).await?.json().await?;
+        let results: Value = reqwest::get(&url)
+            .await
+            .map_err(|error| ToolError::ExecutionFailed(sanitize_request_error(error)))?
+            .json()
+            .await
+            .map_err(|error| ToolError::ExecutionFailed(sanitize_request_error(error)))?;
 
         let res = process_response(&results)?;
 

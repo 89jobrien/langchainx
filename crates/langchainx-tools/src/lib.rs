@@ -2,6 +2,10 @@
 #![deny(missing_docs)]
 pub use langchainx_core::tools::{Tool, ToolError};
 
+pub(crate) fn sanitize_request_error(error: reqwest::Error) -> String {
+    error.without_url().to_string()
+}
+
 pub mod wolfram;
 pub use wolfram::Wolfram;
 
@@ -54,3 +58,21 @@ pub use rustqual::RustqualTool;
 
 pub mod agentlint;
 pub use agentlint::AgentlintTool;
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn search_errors_omit_url_credentials() {
+        let secret = "search-secret-value";
+        let error = reqwest::Client::new()
+            .get(format!("http://[::1]:invalid/search?api_key={secret}"))
+            .build()
+            .expect_err("invalid port must fail request construction");
+
+        let message = super::sanitize_request_error(error);
+
+        assert!(!message.contains(secret));
+        assert!(!message.contains("api_key"));
+        assert!(!message.contains("appid"));
+    }
+}

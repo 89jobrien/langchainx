@@ -2,7 +2,7 @@
 use async_trait::async_trait;
 use serde_json::Value;
 
-use crate::{Tool, ToolError};
+use crate::{Tool, ToolError, sanitize_request_error};
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 struct WolframError {
@@ -149,10 +149,10 @@ impl Tool for Wolfram {
             .get(&url)
             .send()
             .await
-            .map_err(|e| ToolError::ExecutionFailed(e.to_string()))?
+            .map_err(|error| ToolError::ExecutionFailed(sanitize_request_error(error)))?
             .json()
             .await
-            .map_err(|e| ToolError::ExecutionFailed(e.to_string()))?;
+            .map_err(|error| ToolError::ExecutionFailed(sanitize_request_error(error)))?;
 
         if let WolframErrorStatus::Error(error) = response.queryresult.error {
             return Err(ToolError::ExecutionFailed(format!(
