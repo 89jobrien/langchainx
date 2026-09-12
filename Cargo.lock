@@ -4828,6 +4828,7 @@ dependencies = [
  "async-trait",
  "aws-config",
  "langchainx-core",
+ "langchainx-diagnostics",
  "langchainx-embedding",
  "opensearch",
  "pgvector",
