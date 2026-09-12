@@ -1,18 +1,27 @@
 //! Parsing and serialization of Markdown headings and frontmatter.
 use std::collections::HashMap;
 
+use langchainx_diagnostics::{Diagnostic, miette};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Debug, Error)]
+#[derive(Debug, Diagnostic, Error)]
 /// Errors produced while serializing a parsed Markdown document.
 pub enum MarkdownSerializerError {
     #[error("JSON serialization error: {0}")]
+    #[diagnostic(
+        code(langchainx::markdown_serializer::json_error),
+        help("verify the Markdown document contains JSON-serializable values")
+    )]
     /// JSON serialization failed.
     Json(#[from] serde_json::Error),
 
     #[cfg(feature = "yaml")]
     #[error("YAML serialization error: {0}")]
+    #[diagnostic(
+        code(langchainx::markdown_serializer::yaml_error),
+        help("verify the Markdown document contains YAML-serializable values")
+    )]
     /// YAML serialization failed.
     Yaml(#[from] serde_yaml::Error),
 }
@@ -229,6 +238,37 @@ impl TryFrom<&str> for MarkdownDocument {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn serializer_errors_expose_diagnostic_metadata() {
+        use langchainx_diagnostics::Diagnostic;
+
+        let json_error =
+            serde_json::from_str::<serde_json::Value>("{").expect_err("incomplete JSON must fail");
+        #[allow(unused_mut)]
+        let mut cases = vec![(
+            MarkdownSerializerError::Json(json_error),
+            "langchainx::markdown_serializer::json_error",
+        )];
+
+        #[cfg(feature = "yaml")]
+        {
+            let yaml_error = serde_yaml::from_str::<serde_yaml::Value>("[")
+                .expect_err("incomplete YAML must fail");
+            cases.push((
+                MarkdownSerializerError::Yaml(yaml_error),
+                "langchainx::markdown_serializer::yaml_error",
+            ));
+        }
+
+        let mut codes = std::collections::HashSet::new();
+        for (error, expected_code) in cases {
+            let code = error.code().expect("diagnostic code").to_string();
+            assert_eq!(code, expected_code);
+            assert!(codes.insert(code), "diagnostic codes must be unique");
+            assert!(error.help().is_some());
+        }
+    }
 
     // --- types ---
 
