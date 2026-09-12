@@ -1,4 +1,25 @@
 //! Shared diagnostic contracts for langchainx.
+//!
+//! This crate defines the structured-error and source-sanitization boundary shared by the
+//! workspace. Library errors implement [`Diagnostic`] while applications convert them to
+//! [`Report`] values only at rendering boundaries.
+//!
+//! Diagnostic source text must pass through [`DefaultDiagnosticSourceSanitizer`] before it is
+//! attached to a report. The sanitizer bounds source size, removes control bytes, and redacts
+//! credential-like values.
+//!
+//! ```
+//! use langchainx_diagnostics::{
+//!     DefaultDiagnosticSourceSanitizer, DiagnosticSourceKind, DiagnosticSourceSanitizer,
+//! };
+//!
+//! let source = DefaultDiagnosticSourceSanitizer::default().sanitize(
+//!     DiagnosticSourceKind::ModelOutput,
+//!     "provider-response",
+//!     "api_key=secret",
+//! );
+//! assert!(!source.source().inner().contains("secret"));
+//! ```
 
 mod source;
 
