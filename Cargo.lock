@@ -4720,6 +4720,7 @@ version = "0.4.6"
 dependencies = [
  "async-trait",
  "langchainx-core",
+ "langchainx-diagnostics",
  "langchainx-output-parsers",
  "log",
  "proptest",
