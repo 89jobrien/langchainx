@@ -80,26 +80,43 @@ pub enum McpClientError {
 }
 
 /// Errors produced while validating and constructing an MCP toolkit.
-#[derive(Debug, Error)]
+#[derive(Debug, Diagnostic, Error)]
 #[non_exhaustive]
 pub enum McpToolkitError {
     /// Tool discovery failed at the client boundary.
     #[error(transparent)]
+    #[diagnostic(transparent)]
     Client(#[from] McpClientError),
     /// Two server names normalize to the same exposed tool name.
     #[error("duplicate MCP tool name: {0}")]
+    #[diagnostic(
+        code(langchainx::tools::mcp::toolkit::duplicate_tool_name),
+        help("configure unique MCP tool names after prefix normalization")
+    )]
     DuplicateToolName(String),
     /// A tool schema is unsafe or unsupported.
     #[error("invalid MCP tool schema: {0}")]
+    #[diagnostic(
+        code(langchainx::tools::mcp::toolkit::invalid_tool_schema),
+        help("provide a bounded object schema with supported MCP parameter types")
+    )]
     InvalidToolSchema(String),
     /// Discovery returned more tools than permitted.
     #[error("MCP discovery exceeds {limit} tools")]
+    #[diagnostic(
+        code(langchainx::tools::mcp::toolkit::too_many_tools),
+        help("reduce discovered tools or increase the configured bounded tool limit")
+    )]
     TooManyTools {
         /// Configured tool count limit.
         limit: usize,
     },
     /// A discovery cursor was empty or repeated.
     #[error("MCP discovery cursor loop")]
+    #[diagnostic(
+        code(langchainx::tools::mcp::toolkit::cursor_loop),
+        help("fix the MCP server pagination cursor sequence")
+    )]
     CursorLoop,
 }
 
@@ -107,7 +124,7 @@ pub enum McpToolkitError {
 mod tests {
     use langchainx_diagnostics::Diagnostic;
 
-    use super::McpClientError;
+    use super::{McpClientError, McpToolkitError};
 
     #[test]
     fn mcp_client_errors_expose_diagnostic_metadata() {
@@ -149,6 +166,40 @@ mod tests {
             (
                 McpClientError::CancellationLimitExceeded { limit: 32 },
                 "langchainx::tools::mcp::client::cancellation_limit_exceeded",
+            ),
+        ];
+
+        let mut codes = std::collections::HashSet::new();
+        for (error, expected_code) in cases {
+            let code = error.code().expect("diagnostic code").to_string();
+            assert_eq!(code, expected_code);
+            assert!(codes.insert(code), "diagnostic codes must be unique");
+            assert!(error.help().is_some());
+        }
+    }
+
+    #[test]
+    fn mcp_toolkit_errors_forward_diagnostics() {
+        let cases = [
+            (
+                McpToolkitError::Client(McpClientError::Timeout),
+                "langchainx::tools::mcp::client::timeout",
+            ),
+            (
+                McpToolkitError::DuplicateToolName("search".to_owned()),
+                "langchainx::tools::mcp::toolkit::duplicate_tool_name",
+            ),
+            (
+                McpToolkitError::InvalidToolSchema("missing type".to_owned()),
+                "langchainx::tools::mcp::toolkit::invalid_tool_schema",
+            ),
+            (
+                McpToolkitError::TooManyTools { limit: 32 },
+                "langchainx::tools::mcp::toolkit::too_many_tools",
+            ),
+            (
+                McpToolkitError::CursorLoop,
+                "langchainx::tools::mcp::toolkit::cursor_loop",
             ),
         ];
 
