@@ -6,17 +6,23 @@
 //! | `bump`  | Semver version bump in workspace Cargo.toml           |
 
 use anyhow::{Result, bail};
+use langchainx_diagnostics::miette;
 use std::{env, path::Path};
 use xshell::Shell;
 
 mod bump;
 pub mod checkpoint;
 mod gates;
+mod report;
 #[allow(dead_code)] // Session helpers are exercised by tests but not yet wired into the xtask CLI.
 pub(crate) mod session;
 pub(crate) mod trace;
 
-fn main() -> Result<()> {
+fn main() -> miette::Result<()> {
+    run().map_err(report::main_report)
+}
+
+fn run() -> Result<()> {
     let task = env::args().nth(1);
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
