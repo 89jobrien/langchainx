@@ -52,10 +52,7 @@ pub enum RouteLayerBuilderError {
     MissingIndex,
 
     #[error("Route layer error: {0}")]
-    #[diagnostic(
-        code(langchainx::semantic_router::route_layer_builder::route_layer_error),
-        help("inspect the route layer configuration and initialization failure")
-    )]
+    #[diagnostic(transparent)]
     /// Route-layer initialization failed.
     RouteLayerError(#[from] RouteLayerError),
 
@@ -75,35 +72,46 @@ pub enum RouteLayerBuilderError {
     ChainError(#[from] ChainError),
 }
 
-#[derive(Error, Debug)]
+#[derive(Debug, Diagnostic, Error)]
 /// Errors produced while updating or querying a route layer.
 pub enum RouteLayerError {
     #[error("Embedding error: {0}")]
+    #[diagnostic(transparent)]
     /// Query or route embedding failed.
     EmbeddingError(#[from] EmbedderError),
 
     #[error("Index error: {0}")]
+    #[diagnostic(transparent)]
     /// An index operation failed.
     IndexError(#[from] IndexError),
 
     #[error("LLM error: {0}")]
+    #[diagnostic(transparent)]
     /// A direct language-model operation failed.
     LLMError(#[from] LLMError),
 
     #[error("Serialization error: {0}")]
+    #[diagnostic(
+        code(langchainx::semantic_router::route_layer::serialization_error),
+        help("verify the route tool input contains valid JSON values")
+    )]
     /// Tool input serialization or deserialization failed.
     SerializationError(#[from] SerdeJsonError),
 
     #[error("Chain error: {0}")]
+    #[diagnostic(transparent)]
     /// Tool-input chain execution failed.
     ChainError(#[from] ChainError),
 }
 
 #[cfg(test)]
 mod tests {
+    use langchainx_chain::{ChainError, language_models::LLMError};
     use langchainx_diagnostics::Diagnostic;
+    use langchainx_embedding::EmbedderError;
 
-    use super::{RouteLayerBuilderError, RouterBuilderError};
+    use super::{RouteLayerBuilderError, RouteLayerError, RouterBuilderError};
+    use crate::IndexError;
 
     #[test]
     fn builder_errors_expose_diagnostic_metadata() {
@@ -131,6 +139,46 @@ mod tests {
             let code = error.code().expect("diagnostic code").to_string();
             assert_eq!(code, expected_code);
             assert!(codes.insert(code), "diagnostic codes must be unique");
+            assert!(error.help().is_some());
+        }
+    }
+
+    #[test]
+    fn route_layer_errors_forward_diagnostics() {
+        let serde_error =
+            serde_json::from_str::<serde_json::Value>("{").expect_err("incomplete JSON must fail");
+        let cases = [
+            (
+                RouteLayerError::EmbeddingError(EmbedderError::FastEmbedError(
+                    "model unavailable".to_owned(),
+                )),
+                "langchainx::embedding::fast_embed_error",
+            ),
+            (
+                RouteLayerError::IndexError(IndexError::RouterNotFound("weather".to_owned())),
+                "langchainx::semantic_router::index::route_not_found",
+            ),
+            (
+                RouteLayerError::LLMError(LLMError::OtherError("provider failed".to_owned())),
+                "langchainx::llm::other_error",
+            ),
+            (
+                RouteLayerError::SerializationError(serde_error),
+                "langchainx::semantic_router::route_layer::serialization_error",
+            ),
+            (
+                RouteLayerError::ChainError(ChainError::UnsupportedOperation {
+                    operation: "stream",
+                }),
+                "langchainx::chain::unsupported_operation",
+            ),
+        ];
+
+        for (error, expected_code) in cases {
+            assert_eq!(
+                error.code().map(|code| code.to_string()).as_deref(),
+                Some(expected_code)
+            );
             assert!(error.help().is_some());
         }
     }
