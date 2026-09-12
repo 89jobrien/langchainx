@@ -8,6 +8,7 @@ description = "Document loaders for langchainx"
 
 [dependencies]
 langchainx-core          = { path = "../langchainx-core" }
+langchainx-diagnostics   = { path = "../langchainx-diagnostics" }
 langchainx-text-splitter = { path = "../langchainx-text-splitter" }
 async-trait   = "0.1.80"
 async-stream  = "0.3.5"

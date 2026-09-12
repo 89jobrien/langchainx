@@ -4651,6 +4651,7 @@ dependencies = [
  "glob",
  "htmd",
  "langchainx-core",
+ "langchainx-diagnostics",
  "langchainx-text-splitter",
  "log",
  "lopdf",
