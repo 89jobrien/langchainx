@@ -175,11 +175,7 @@ impl GoogleDriveLoader {
 
             let status = resp.status();
             if !status.is_success() {
-                let body = resp.text().await.unwrap_or_default();
-                return Err(LoaderError::LoadDocumentError(format!(
-                    "Drive files list returned {}: {}",
-                    status, body
-                )));
+                return Err(drive_files_list_error(status));
             }
 
             let list: FileList = resp
@@ -355,6 +351,10 @@ fn check_status(resp: &reqwest::Response, file_id: &str) -> Result<(), LoaderErr
         "Drive API returned {} for file {}",
         status, file_id
     )))
+}
+
+fn drive_files_list_error(status: StatusCode) -> LoaderError {
+    LoaderError::LoadDocumentError(format!("Drive files list returned {status}"))
 }
 
 // ---------------------------------------------------------------------------
@@ -642,6 +642,31 @@ mod tests {
         assert!(result.is_err(), "expected error on 403 response");
     }
 
+    #[tokio::test]
+    async fn google_drive_error_omits_response_body_secrets() {
+        let mut server = Server::new_async().await;
+        let base = server.url();
+        let secret = "token=drive-secret-value";
+        let _m_list = server
+            .mock("GET", "/drive/v3/files")
+            .match_query(Matcher::Any)
+            .with_status(403)
+            .with_body(format!(r#"{{"error":"{secret}"}}"#))
+            .create_async()
+            .await;
+
+        let loader = make_test_loader("bad-token", &base, DriveSource::FolderId("folder1".into()));
+        let error = match loader.load().await {
+            Ok(_) => panic!("403 response must fail"),
+            Err(error) => error,
+        };
+        let message = error.to_string();
+
+        assert!(message.contains("403"));
+        assert!(!message.contains(secret));
+        assert!(!message.contains("drive-secret-value"));
+    }
+
     /// Build a loader that routes Drive API calls to the local mock server.
     /// This works by constructing a reqwest Client and rewriting the
     /// URLs embedded in the loader via a thin wrapper type.
@@ -705,11 +730,7 @@ mod tests {
 
                 let status = resp.status();
                 if !status.is_success() {
-                    let body = resp.text().await.unwrap_or_default();
-                    return Err(LoaderError::LoadDocumentError(format!(
-                        "Drive files list returned {}: {}",
-                        status, body
-                    )));
+                    return Err(drive_files_list_error(status));
                 }
 
                 let list: FileList = resp

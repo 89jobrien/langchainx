@@ -63,7 +63,7 @@ pub mod rss_loader;
 #[cfg(feature = "rss")]
 pub use rss_loader::*;
 
-#[cfg(feature = "google-drive")]
+#[cfg(any(feature = "google-drive", test))]
 pub mod google_drive_loader;
-#[cfg(feature = "google-drive")]
+#[cfg(any(feature = "google-drive", test))]
 pub use google_drive_loader::*;
