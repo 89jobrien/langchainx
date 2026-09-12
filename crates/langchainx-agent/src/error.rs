@@ -43,6 +43,7 @@ pub enum AgentError {
 
 impl From<AgentError> for langchainx_core::LangChainError {
     fn from(e: AgentError) -> Self {
-        langchainx_core::LangChainError::Agent(Box::new(e))
+        let error: Box<dyn std::error::Error + Send + Sync> = Box::new(e);
+        langchainx_core::LangChainError::Agent(error.into())
     }
 }
