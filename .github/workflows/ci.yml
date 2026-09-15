@@ -60,6 +60,7 @@ jobs:
             ${{ runner.os }}-cargo-
       - name: Install cargo-deny
         run: cargo install cargo-deny --locked
+      # TODO(#99): Install nextest and enforce the canonical workspace-wide CI gates.
       - name: Run CI gates
         run: cargo xtask ci
 
@@ -76,5 +77,6 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Login to crates.io
         run: cargo login ${{ secrets.CRATES_TOKEN }}
+      # TODO(#104): Publish component crates in dependency order before the facade crate.
       - name: Publish langchainx to crates.io
         run: cargo publish --all-features

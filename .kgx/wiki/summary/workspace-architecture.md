@@ -17,9 +17,12 @@ langchainx (facade)
   |     +-- langchainx-core
   +-- langchainx-prompt (templates, formatting macros)
   +-- langchainx-chain (Chain trait, LLMChain, builders)
-  |     +-- langchainx-core, langchainx-llm
-  +-- langchainx-agent (AgentExecutor, ChatAgent)
-  |     +-- langchainx-core, langchainx-chain
+  |     +-- langchainx-core, langchainx-llm, langchainx-prompt
+  |     +-- langchainx-memory, langchainx-output-parsers
+  |     +-- langchainx-tools (optional)
+  +-- langchainx-agent (AgentExecutor, ConversationalAgent, OpenAiToolAgent)
+  |     +-- langchainx-core, langchainx-chain, langchainx-llm
+  |     +-- langchainx-memory, langchainx-prompt
   +-- langchainx-memory (SimpleMemory, WindowBuffer)
   +-- langchainx-embedding (Embedder trait, backends)
   +-- langchainx-output-parsers
@@ -27,8 +30,10 @@ langchainx (facade)
   +-- langchainx-loaders (document loaders)
   +-- langchainx-vectorstore (VectorStore trait, backends)
   +-- langchainx-text-splitter
+  +-- langchainx-semantic-router
   +-- langchainx-macros (tool!, llm!, prompt!, chain!)
-        +-- langchainx-core, langchainx-prompt, langchainx-chain
+  |     +-- langchainx-core, langchainx-prompt, langchainx-chain
+  +-- langchainx-testsuite (development-only contracts and fakes)
 ```
 
 ## Core Traits
@@ -41,5 +46,6 @@ langchainx (facade)
 
 ## Pattern
 
-All traits use `async-trait`. Backends are feature-gated.
-The facade crate re-exports everything for convenience.
+Object-safe async traits use `async-trait`; traits without dynamic dispatch may use native async
+methods. Optional backends are feature-gated. The facade crate re-exports runtime components;
+`langchainx-testsuite` is consumed directly as a development dependency.

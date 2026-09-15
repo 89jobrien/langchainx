@@ -17,8 +17,8 @@ is parsed into a nested `Section` tree delimited by headings (`#`..`######`).
 
 ### Crate
 
-`langchainx-loaders` — alongside the existing `MarkdownLoader`. New module:
-`src/markdown_serializer.rs`.
+`langchainx-loaders` — alongside the existing `MarkdownLoader`. Module:
+`crates/langchainx-loaders/src/markdown_serializer.rs`.
 
 ### New Types
 
@@ -45,7 +45,7 @@ pub struct Section {
 ```rust
 impl MarkdownDocument {
     /// Parse a markdown string into a MarkdownDocument.
-    pub fn from_str(src: &str) -> Result<Self, MarkdownSerializerError>;
+    pub fn parse_markdown(src: &str) -> Result<Self, MarkdownSerializerError>;
 
     /// Serialize to a JSON string.
     pub fn to_json(&self) -> Result<String, serde_json::Error>;
@@ -55,7 +55,8 @@ impl MarkdownDocument {
     pub fn to_yaml(&self) -> Result<String, serde_yaml::Error>;
 }
 
-impl TryFrom<&str> for MarkdownDocument { ... }  // delegates to from_str
+impl std::str::FromStr for MarkdownDocument { ... } // delegates to parse_markdown
+impl TryFrom<&str> for MarkdownDocument { ... }     // delegates to parse_markdown
 ```
 
 ### Parser Algorithm
@@ -67,8 +68,7 @@ impl TryFrom<&str> for MarkdownDocument { ... }  // delegates to from_str
    - Non-heading lines accumulate into the current section's `content`.
 3. Build nested tree via a stack: when a new heading has level <= top-of-stack, pop until
    parent level < new level, then push as child.
-4. Sections before the first heading go into a synthetic level-0 preamble section (or are
-   discarded — TBD at impl time based on whether preamble content exists).
+4. Content before the first heading is discarded.
 
 ### Data Flow
 
@@ -89,12 +89,12 @@ impl TryFrom<&str> for MarkdownDocument { ... }  // delegates to from_str
 | JSON | `serde_json` (existing dep) | No new dep needed |
 | YAML | `serde_yaml` behind `yaml` feature | Optional dep, keeps default build lean |
 | Nesting | Stack-based heading parser | Simple, no recursion, O(n) |
-| `TryFrom` | Yes, delegates to `from_str` | Ergonomic; zero extra logic |
+| `FromStr` / `TryFrom` | Yes, delegate to `parse_markdown` | Ergonomic; zero extra logic |
 | Error type | New `MarkdownSerializerError` (thiserror) | Consistent with crate error patterns |
 
 ## Out of Scope
 
 - Writing markdown back from a `MarkdownDocument` (round-trip serialization)
 - Parsing inline markdown (bold, italic, links) — content is raw strings
-- File I/O — `from_str` takes `&str`; callers handle reading files
+- File I/O — `parse_markdown` takes `&str`; callers handle reading files
 - Integration with `MarkdownLoader` — separate concern, no coupling required

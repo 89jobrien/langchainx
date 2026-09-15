@@ -4,6 +4,16 @@ Building applications with LLMs through composability, with Rust.
 
 > **Upstream credit:** This crate is based on the work in [langchain-rust](https://github.com/Abraxas-365/langchain-rust) and the engineers who work on the official Langchain project.
 
+## Contents
+
+- [Local env](#local-env)
+- [Workspace Crates](#workspace-crates)
+- [Supported Integrations](#supported-integrations)
+- [Testing](#testing)
+- [Installation](#installation)
+- [Feature Flags](#feature-flags)
+- [Quick Start](#quick-start)
+
 ## Local env
 
 ```bash
@@ -13,8 +23,8 @@ direnv allow
 
 ## What makes this fork different
 
-- **Typed error types** throughout — no more opaque `Box<dyn Error>` chains
-- **Cargo workspace** split into 14 focused sub-crates (use only what you need)
+- **Typed errors** across core chain, tool, loader, and provider boundaries
+- **Cargo workspace** split into 15 focused sub-crates (use only what you need)
 - **Three-tier e2e test suite** — offline fakes, local Ollama, and
   [smolvm](https://github.com/smol-machines/smolvm)-based container tests (no Docker)
 - **Convenience macros** — `tool!`, `llm!`, `prompt!`, `chain!` via `langchainx-macros`
@@ -22,8 +32,9 @@ direnv allow
 
 ## Workspace Crates
 
-The root `langchainx` crate re-exports everything for convenience; individual crates
-can be used directly for smaller dependency footprints.
+The root `langchainx` crate re-exports the runtime crates for convenience; individual crates
+can be used directly for smaller dependency footprints. The development-only
+`langchainx-testsuite` crate is consumed directly rather than re-exported.
 
 | Crate                        | Contents                                                                |
 | ---------------------------- | ----------------------------------------------------------------------- |
@@ -31,7 +42,7 @@ can be used directly for smaller dependency footprints.
 | `langchainx-llm`             | LLM backends (OpenAI, Claude, DeepSeek, Qwen, Ollama)                   |
 | `langchainx-prompt`          | Prompt templates and formatting macros                                  |
 | `langchainx-chain`           | Chain types (LLMChain, Conversational, Sequential, SQL, Q&A)            |
-| `langchainx-agent`           | Agent abstractions and executors (Chat, OpenAI Tools)                   |
+| `langchainx-agent`           | Agent abstractions (`ConversationalAgent`, `OpenAiToolAgent`)           |
 | `langchainx-memory`          | Conversation memory backends (SimpleMemory, WindowBuffer)               |
 | `langchainx-embedding`       | Embedding backends (OpenAI, Ollama, FastEmbed, MistralAI)               |
 | `langchainx-output-parsers`  | Output parsers and structured extraction                                |
@@ -41,6 +52,7 @@ can be used directly for smaller dependency footprints.
 | `langchainx-text-splitter`   | Text splitting utilities (token-aware, markdown-aware)                  |
 | `langchainx-semantic-router` | Semantic routing — static and dynamic (LLM-backed)                      |
 | `langchainx-macros`          | Convenience macros: `tool!`, `llm!`, `prompt!`, `chain!`                |
+| `langchainx-testsuite`       | Shared conformance contracts and deterministic test doubles             |
 
 ## Supported Integrations
 
@@ -99,9 +111,11 @@ can be used directly for smaller dependency footprints.
 
 - Serpapi / Google search, DuckDuckGo search
 - [Wolfram / Math](examples/wolfram_tool.rs)
-- Command line executor
-- [Text-to-Speech](examples/text_to_speech.rs) /
-  [Speech-to-Text (Whisper)](examples/speech2text_openai.rs)
+- Command execution, sandboxed shell/file operations, and container/Minibox tools
+- Cargo test, Clippy, Kani, rustqual, and agentlint tools
+- OpenAPI and MCP plugin toolkits
+- [Text-to-Speech from web content](examples/text_to_speech.rs) /
+  [Text-to-Speech with custom storage](examples/speech2text_openai.rs)
 
 ### Semantic Routing
 
@@ -110,9 +124,11 @@ can be used directly for smaller dependency footprints.
 
 ### Document Loaders
 
-PDF, HTML, [HTML-to-Markdown](examples/), CSV, Pandoc (DOCX, etc.), Git commits,
-source code (tree-sitter with C, C++, C#, Go, Java, JavaScript, Kotlin, Python,
-Rust, Scala, TypeScript)
+Text, PDF, HTML, [HTML-to-Markdown](examples/), CSV, JSON/JSONL, Markdown,
+directories, Obsidian vaults, Pandoc (DOCX, etc.), Git commits, RSS, sitemaps,
+Google Drive, and source code (tree-sitter with C, C++, C#, Go, Java, JavaScript,
+Kotlin, Python, Rust, Scala, TypeScript). Google Drive currently requires depending directly on
+`langchainx-loaders` with its `google-drive` feature.
 
 ## Testing
 
@@ -188,6 +204,9 @@ OpenAI/Claude/DeepSeek/Qwen work without flags.
 | `html-to-markdown`      | HTML-to-Markdown document loader            |
 | `tree-sitter`           | Source code loader with 11 language parsers |
 | `rss` / `sitemap`       | RSS and sitemap document loaders            |
+| `openapi-toolkit`       | OpenAPI operation discovery and tool adapter |
+| `mcp-toolkit`           | MCP tool discovery and bounded stdio client  |
+| `plugin-toolkits`       | Both OpenAPI and MCP toolkits                 |
 
 ## Quick Start
 

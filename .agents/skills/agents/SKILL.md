@@ -1,11 +1,11 @@
 ---
 name: agents
-description: AgentExecutor, ChatAgent (ReAct), OpenAIToolsAgent, and the Agent trait.
+description: AgentExecutor, ConversationalAgent, OpenAiToolAgent, and the Agent trait.
 ---
 
 <oneliner>
-AgentExecutor runs the tool-use loop. Two agent types: OpenAIToolsAgent (function calling,
-preferred) and ChatAgent (ReAct text parsing). Both implement Agent and are wrapped in
+AgentExecutor runs the tool-use loop. Two agent types: OpenAiToolAgent (function calling,
+preferred) and ConversationalAgent (ReAct text parsing). Both implement Agent and are wrapped in
 AgentExecutor::from_agent().
 </oneliner>
 
@@ -30,14 +30,14 @@ calls `plan()` in a loop until `Finish` or `max_iterations`.
 </agent-trait>
 
 <openai-tools-agent>
-## OpenAIToolsAgent (recommended)
+## OpenAiToolAgent (recommended)
 
 Uses OpenAI function-calling API. More reliable than ReAct text parsing.
 
 ```rust
 use std::sync::Arc;
 use langchainx::{
-    agent::{AgentExecutor, OpenAIToolsAgentBuilder},
+    agent::{AgentExecutor, OpenAiToolAgentBuilder},
     chain::Chain,
     llm::openai::OpenAI,
     memory::SimpleMemory,
@@ -47,10 +47,9 @@ use langchainx::{
 
 let tools: Vec<Arc<dyn Tool>> = vec![Arc::new(MyTool)];
 
-let agent = OpenAIToolsAgentBuilder::new()
+let agent = OpenAiToolAgentBuilder::new()
     .tools(&tools)
-    .llm(OpenAI::default())
-    .build()?;
+    .build(OpenAI::default())?;
 
 let executor = AgentExecutor::from_agent(agent)
     .with_max_iterations(10)
@@ -67,17 +66,16 @@ println!("{result}");
 </openai-tools-agent>
 
 <chat-agent>
-## ChatAgent (ReAct)
+## ConversationalAgent (ReAct)
 
 Uses text-based ReAct reasoning. Works with any LLM but is less reliable than function calling.
 
 ```rust
-use langchainx::agent::{AgentExecutor, ChatAgentBuilder};
+use langchainx::agent::{AgentExecutor, ConversationalAgentBuilder};
 
-let agent = ChatAgentBuilder::new()
+let agent = ConversationalAgentBuilder::new()
     .tools(&tools)
-    .llm(OpenAI::default())
-    .build()?;
+    .build(OpenAI::default())?;
 
 let executor = AgentExecutor::from_agent(agent)
     .with_max_iterations(10);
@@ -90,7 +88,7 @@ let executor = AgentExecutor::from_agent(agent)
 
 ```rust
 AgentExecutor::from_agent(agent)
-    .with_max_iterations(10)          // default: Some(10). None = unlimited (dangerous)
+    .with_max_iterations(10)          // default: 10
     .with_memory(mem.into())          // Arc<Mutex<dyn BaseMemory>>
     .with_break_if_error(true)        // return Err on tool failure instead of continuing
 ```

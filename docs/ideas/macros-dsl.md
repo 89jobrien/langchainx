@@ -1,12 +1,23 @@
 # langchainx-macros: Composable DSL Macros
 
+## Contents
+
+- [Vision](#vision)
+- [Builder Equivalent](#builder-equivalent)
+- [Target State](#target-state-with-macros)
+- [Macro Specifications](#macro-specifications)
+- [Composability](#composability)
+- [Implementation Status](#implementation-status)
+- [Non-Goals](#non-goals)
+- [Open Questions](#open-questions)
+
 ## Vision
 
 Reduce langchainx wiring from imperative builder chains to declarative
 one-liners. The macro crate already ships `tool!`; this doc covers
 `llm!`, `chain!`, and `prompt!`.
 
-## Current State (verbose)
+## Builder Equivalent
 
 ```rust
 let llm = OpenAI::default().with_model("gpt-4o-mini");
@@ -24,7 +35,9 @@ let answer = chain.invoke(prompt_args! { "country" => "France" }).await?;
 ## Target State (with macros)
 
 ```rust
-let llm = llm!(OpenAI, model = "gpt-4o-mini");
+use langchainx::llm::openai::{OpenAI, OpenAIConfig};
+
+let llm = llm!(OpenAI<OpenAIConfig>, model = "gpt-4o-mini");
 let prompt = prompt!("Capital of {country}?", "country");
 let chain = chain!(prompt, llm);
 let answer = chain.invoke(prompt_args! { "country" => "France" }).await?;
@@ -35,7 +48,7 @@ Or fully inline:
 ```rust
 let chain = chain!(
     prompt!("Capital of {country}?", "country"),
-    llm!(OpenAI, model = "gpt-4o-mini"),
+    llm!(OpenAI<OpenAIConfig>, model = "gpt-4o-mini"),
 );
 ```
 
@@ -53,7 +66,8 @@ llm!(Backend, model = "name")             // .with_model("name")
 llm!(Backend, model = "name", key = val)  // chained .with_key(val)
 ```
 
-**Supported backends:** `OpenAI`, `Claude`, `Deepseek`, `Ollama`
+**Supported backends:** any compatible type implementing the builder methods selected by the
+provided options, including `OpenAI`, `Claude`, `Deepseek`, `Qwen`, and `Ollama`.
 
 **Expansion:**
 
@@ -65,9 +79,11 @@ Claude::default().with_model("claude-sonnet-4-20250514").with_max_tokens(2048)
 
 **Design notes:**
 
-- Each `key = val` pair maps to `.with_key(val)` -- the macro doesn't
-  need to know the backend's API, it just chains builder methods.
-- The zero-arg form `llm!(OpenAI)` expands to `OpenAI::default()`.
+- Supported keys are `model`, `max_tokens`, `api_key`, `temperature`, `top_p`, `stop_words`,
+  `options`, `config`, `base_url`, and `json_mode`. Each maps to its corresponding builder
+  method.
+- The zero-arg form `llm!(OpenAI<OpenAIConfig>)` expands to
+  `OpenAI::<OpenAIConfig>::default()`.
 - Type inference handles the rest; no backend-specific branches needed.
 
 ### `prompt!` -- Template + message wrapper
@@ -118,12 +134,11 @@ LLMChainBuilder::new()
 
 **Design notes:**
 
-- Panics on build failure (like `vec![]` panics on alloc failure).
-  The builder only fails if prompt or llm are missing, which can't
-  happen when both are provided as macro args.
+- Panics on builder failure. The builder only fails if prompt or LLM are missing, which cannot
+  happen when both are provided as macro arguments.
 - Optional `output_key` maps to `.output_key("result")`.
 - Does NOT cover ConversationalChain, SequentialChain, or
-  StuffDocuments -- those have enough unique config that a macro
+  StuffDocument -- those have enough unique config that a macro
   would just be a worse builder. This targets the common case.
 
 ### `tool!` -- Already implemented
@@ -157,34 +172,26 @@ Agent construction stays explicit (too many knobs for a macro):
 ```rust
 let agent = OpenAiToolAgentBuilder::new()
     .tools(&[tool1, tool2])
-    .llm(llm!(OpenAI, model = "gpt-4o"))
-    .build()?;
+    .build(llm!(OpenAI<OpenAIConfig>, model = "gpt-4o"))?;
 ```
 
 ---
 
-## Implementation Plan
+## Implementation Status
 
-### Phase 1: `llm!` and `prompt!`
+### Shipped: `llm!` and `prompt!`
 
-- Add to `crates/langchainx-macros/src/lib.rs`
-- Re-export from facade crate
-- Both are pure `macro_rules!` -- no proc-macro needed
-- `llm!` needs no new deps (just generates builder calls)
-- `prompt!` re-exports `template_fstring!` and
-  `HumanMessagePromptTemplate` as hidden deps
+- Implemented in `crates/langchainx-macros/src/lib.rs` and re-exported by the facade crate.
+- Both are `macro_rules!` macros; `prompt!` uses hidden prompt-type re-exports.
 
-### Phase 2: `chain!`
+### Shipped: `chain!`
 
-- Depends on `LLMChainBuilder` from langchainx-chain
-- Re-export as hidden dep in langchainx-macros
-- Add optional `output_key` variant
+- Uses `LLMChainBuilder` and supports an optional `output_key` variant.
 
-### Phase 3: Examples migration
+### Examples
 
-- Update examples/ to use the new macros
-- Keep old builder syntax in docs as "advanced" usage
-- Dual-show both styles in README
+- `README.md` shows both macro and builder styles. Existing examples retain explicit builders where
+  they demonstrate advanced configuration.
 
 ---
 
@@ -202,6 +209,6 @@ let agent = OpenAiToolAgentBuilder::new()
    the inputs guarantee success, and `chain!(...)?` is noisier than
    the builder it replaces.
 2. Should `llm!` accept env-var resolution for API keys?
-   e.g. `llm!(Claude, api_key = env!("ANTHROPIC_API_KEY"))` --
+   e.g. `llm!(Claude, api_key = env!("CLAUDE_API_KEY"))` --
    this already works since `env!()` is a standard macro that
    evaluates at compile time.

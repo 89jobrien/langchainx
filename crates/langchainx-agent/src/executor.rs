@@ -22,6 +22,7 @@ use langchainx_prompt::prompt::PromptArgs;
 use crate::agent::Agent;
 use crate::error::AgentError;
 
+// TODO(#102): Add governance and audit middleware around planning and tool execution.
 /// Repeatedly plans and executes tool actions until the agent finishes or reaches its limit.
 pub struct AgentExecutor<A>
 where
@@ -78,6 +79,7 @@ where
     }
 }
 
+// TODO(#103): Stream planning, tool-call, observation, failure, and completion events.
 #[async_trait]
 impl<A> Chain for AgentExecutor<A>
 where

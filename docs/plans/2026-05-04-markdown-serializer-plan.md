@@ -4,6 +4,14 @@ status: done
 
 # Plan: Markdown Serializer
 
+## Contents
+
+- [Goal](#goal)
+- [Architecture](#architecture)
+- [Tech Stack](#tech-stack)
+- [Tasks](#tasks)
+- [Quality Gates](#quality-gates-final)
+
 ## Goal
 
 Parse a markdown string into a structured `MarkdownDocument` (frontmatter + nested sections)
@@ -21,7 +29,7 @@ that serializes freely to JSON and optionally YAML.
 
 ## Tech Stack
 
-- Rust edition 2021 (workspace)
+- Rust edition 2024 (workspace)
 - `serde`, `serde_json` — already in workspace
 - `serde_yaml` — new optional dep, behind `yaml` feature flag
 - `thiserror` — already a dep in `langchainx-loaders`
@@ -498,7 +506,7 @@ that serializes freely to JSON and optionally YAML.
 
 ---
 
-### Task 6: Implement `MarkdownDocument::from_str`, `to_json`, `TryFrom`
+### Task 6: Implement `MarkdownDocument::parse_markdown`, `FromStr`, `to_json`, and `TryFrom`
 
 **Crate**: `langchainx-loaders`
 **File(s)**: `crates/langchainx-loaders/src/markdown_serializer.rs`
@@ -509,7 +517,7 @@ that serializes freely to JSON and optionally YAML.
    #[test]
    fn test_from_str_full_document() {
        let src = "---\ntitle: My Doc\n---\n# Intro\nHello world.\n## Details\nMore info.";
-       let doc = MarkdownDocument::from_str(src).unwrap();
+       let doc = MarkdownDocument::parse_markdown(src).unwrap();
        assert_eq!(
            doc.frontmatter.get("title").unwrap(),
            &serde_json::Value::String("My Doc".into())
@@ -522,7 +530,7 @@ that serializes freely to JSON and optionally YAML.
    #[test]
    fn test_to_json_roundtrip() {
        let src = "# Hello\nContent.";
-       let doc = MarkdownDocument::from_str(src).unwrap();
+       let doc = MarkdownDocument::parse_markdown(src).unwrap();
        let json = doc.to_json().unwrap();
        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
        assert_eq!(parsed["sections"][0]["title"], "Hello");
@@ -542,7 +550,7 @@ that serializes freely to JSON and optionally YAML.
 
    ```rust
    impl MarkdownDocument {
-       pub fn from_str(src: &str) -> Result<Self, MarkdownSerializerError> {
+       pub fn parse_markdown(src: &str) -> Result<Self, MarkdownSerializerError> {
            let (frontmatter, body) = parse_frontmatter(src);
            let sections = parse_sections(&body);
            Ok(Self { frontmatter, sections })
@@ -562,7 +570,7 @@ that serializes freely to JSON and optionally YAML.
        type Error = MarkdownSerializerError;
 
        fn try_from(src: &str) -> Result<Self, Self::Error> {
-           Self::from_str(src)
+           Self::parse_markdown(src)
        }
    }
    ```
@@ -574,7 +582,7 @@ that serializes freely to JSON and optionally YAML.
    cargo clippy -p langchainx-loaders -- -D warnings                  → zero warnings
    ```
 
-4. Commit: `git commit -m "feat(loaders): implement MarkdownDocument::from_str, to_json, TryFrom"`
+4. Commit: `git commit -m "feat(loaders): implement markdown parsing and serialization"`
 
 ---
 
@@ -590,7 +598,7 @@ that serializes freely to JSON and optionally YAML.
    #[test]
    fn test_to_yaml_contains_title() {
        let src = "# Hello\nContent.";
-       let doc = MarkdownDocument::from_str(src).unwrap();
+       let doc = MarkdownDocument::parse_markdown(src).unwrap();
        let yaml = doc.to_yaml().unwrap();
        assert!(yaml.contains("Hello"));
        assert!(yaml.contains("sections"));

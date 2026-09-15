@@ -63,7 +63,7 @@ All methods default to pass-through. Middleware composes as
 First `Err` in before-chain short-circuits. Transformed values thread
 through each layer.
 
-### GovernanceMiddleware (`langchainx-agent/src/governance/`)
+### GovernanceMiddleware (proposed `governance` module in `langchainx-agent`)
 
 Implements `Middleware`. Enforces a `GovernancePolicy`:
 
@@ -90,7 +90,7 @@ Builder pattern: `GovernancePolicy::builder().allow_tools([...]).build()`
 Approval callback: `GovernanceMiddleware` takes an optional
 `Arc<dyn ApprovalHandler>` with async `request_approval(tool, input) -> bool`.
 
-### AuditMiddleware (`langchainx-agent/src/governance/`)
+### AuditMiddleware (proposed `governance` module in `langchainx-agent`)
 
 Implements `Middleware`. Append-only JSONL audit log:
 

@@ -12,8 +12,8 @@ status: done
 Convert the single `langchainx` crate into a Cargo workspace with per-concern crates under
 `crates/`. Motivations:
 
-- **Compile times**: independent crates compile in parallel; changing one LLM backend does not
-  rebuild the vectorstore or agent crates.
+- **Compile times**: independent crates compile in parallel and unchanged, unrelated leaf crates
+  can reuse cached artifacts; dependent crates still rebuild when their dependencies change.
 - **Publishing granularity**: users can depend on `langchainx-core` or `langchainx-llm` without
   pulling the full dep tree.
 - **Boundary enforcement**: the type system prevents cross-layer leakage (e.g. `vectorstore`
@@ -21,107 +21,52 @@ Convert the single `langchainx` crate into a Cargo workspace with per-concern cr
 
 ## Crate Map
 
-| Crate                    | Source                                                  | Depends on                               |
-|--------------------------|---------------------------------------------------------|------------------------------------------|
-| `langchainx-types`       | `src/schemas/`                                          | `serde`, `serde_json`, `thiserror`       |
-| `langchainx-core`        | `src/errors.rs`, `src/language_models/`                 | `types`, `async-trait`, `tokio`, `thiserror` |
-| `langchainx-prompt`      | `src/prompt/`, `src/output_parsers/`                    | `types`, `core`, `serde`, `serde_json`, `regex` |
-| `langchainx-memory`      | `src/memory/`                                           | `types`, `core`                          |
-| `langchainx-llm`         | `src/llm/`                                              | `types`, `core` (feature-flagged backends) |
-| `langchainx-embedding`   | `src/embedding/`                                        | `types`, `core` (feature-flagged backends) |
-| `langchainx-splitters`   | `src/text_splitter/`                                    | `types`, `core`, `text-splitter`, `tiktoken-rs` |
-| `langchainx-testsuite`   | `src/test_utils/`                                       | `types`, `core`, `llm` (`test-utils` feature) |
-| `langchainx-chain`       | `src/chain/`                                            | `types`, `core`, `prompt`, `memory`, `llm` |
-| `langchainx-vectorstore` | `src/vectorstore/`                                      | `types`, `core`, `embedding` (feature-flagged) |
-| `langchainx-loaders`     | `src/document_loaders/`                                 | `types`, `core`, `splitters` (feature-flagged) |
-| `langchainx-tools`       | `src/tools/`                                            | `types`, `core`, `llm`                   |
-| `langchainx-router`      | `src/semantic_router/`                                  | `types`, `core`, `embedding`             |
-| `langchainx-agent`       | `src/agent/`                                            | `types`, `core`, `chain`, `tools`        |
-| `langchainx`             | facade `lib.rs` (re-exports)                            | all crates, `default-features = false`   |
+This table records the final workspace rather than intermediate names from the original proposal.
 
-Note: `langchainx-prompt` contains all `macro_rules!` macros (`prompt_args!`, `template_fstring!`,
-`template_jinja2!`, `fmt_message!`, `fmt_template!`, `fmt_placeholder!`, `message_formatter!`).
-These expand to `$crate::prompt::*` paths so they must live in `langchainx-prompt` — no separate
-macros crate is needed or possible.
+| Crate | Source | Responsibility |
+|---|---|---|
+| `langchainx-core` | `crates/langchainx-core/src/` | Shared schemas, traits, and errors |
+| `langchainx-llm` | `crates/langchainx-llm/src/` | LLM traits and provider clients |
+| `langchainx-memory` | `crates/langchainx-memory/src/` | Conversation memory implementations |
+| `langchainx-output-parsers` | `crates/langchainx-output-parsers/src/` | Output parsing |
+| `langchainx-prompt` | `crates/langchainx-prompt/src/` | Prompt templates and formatting macros |
+| `langchainx-embedding` | `crates/langchainx-embedding/src/` | Embedding traits and backends |
+| `langchainx-chain` | `crates/langchainx-chain/src/` | Chain implementations |
+| `langchainx-text-splitter` | `crates/langchainx-text-splitter/src/` | Text splitting |
+| `langchainx-semantic-router` | `crates/langchainx-semantic-router/src/` | Semantic routing |
+| `langchainx-tools` | `crates/langchainx-tools/src/` | Agent tools and plugin toolkits |
+| `langchainx-loaders` | `crates/langchainx-loaders/src/` | Document loaders |
+| `langchainx-vectorstore` | `crates/langchainx-vectorstore/src/` | Vector-store backends |
+| `langchainx-agent` | `crates/langchainx-agent/src/` | Agents and executor |
+| `langchainx-macros` | `crates/langchainx-macros/src/` | Construction macros |
+| `langchainx-testsuite` | `crates/langchainx-testsuite/src/` | Shared contracts and test doubles |
+| `langchainx` | `src/` | Runtime facade re-exports |
 
 ## Dependency DAG
 
-```
-types
-└── core                   (types)
-    ├── prompt             (types, core)         [includes all macro_rules! macros]
-    ├── memory             (types, core)
-    ├── llm                (types, core)
-    ├── embedding          (types, core)
-    ├── splitters          (types, core)
-    ├── testsuite          (types, core, llm)    [test-utils feature only, not in facade]
-    ├── chain              (types, core, prompt, memory, llm)
-    ├── vectorstore        (types, core, embedding)
-    ├── loaders            (types, core, splitters)
-    ├── tools              (types, core, llm)
-    ├── router             (types, core, embedding)
-    └── agent              (types, core, chain, tools)
+The workspace dependency graph is encoded by the path dependencies in the root and crate
+`Cargo.toml` files. The root `langchainx` facade depends on every runtime component crate.
 
-langchainx (facade)
-└── all of the above except testsuite
-```
-
-No cycles. `chain` does not depend on `agent`, `vectorstore`, or `loaders` — those compose into
-chains at the application layer.
-
-`langchainx-testsuite` is a workspace member but is NOT re-exported from the facade. It is used
-as a direct dev-dependency in crates that need test helpers, gated behind
-`cfg(any(test, feature = "test-utils"))`.
+`langchainx-testsuite` is a workspace member but is not re-exported from the facade. Crates that
+need its contracts and fakes consume it as a direct development dependency.
 
 ## Directory Layout
 
-```
-langchainx/
-  Cargo.toml                    # workspace manifest
-  crates/
-    langchainx-types/
-      Cargo.toml
-      src/
-    langchainx-core/
-    langchainx-prompt/
-    langchainx-memory/
-    langchainx-llm/
-    langchainx-embedding/
-    langchainx-splitters/
-    langchainx-testsuite/
-    langchainx-chain/
-    langchainx-vectorstore/
-    langchainx-loaders/
-    langchainx-tools/
-    langchainx-router/
-    langchainx-agent/
-    langchainx/                 # facade
-  examples/
-  tests/                        # integration / e2e tests (keep at workspace root)
-```
+See the root `Cargo.toml` workspace member list and `README.md` crate table for the maintained
+directory inventory.
 
 ## Feature Flags
 
-Feature flags move to each leaf crate's `Cargo.toml`. The facade `langchainx` re-exports
-everything and passes feature flags through via `dep:` syntax. Users enabling
-`langchainx/postgres` transitively enable both `langchainx-chain/postgres` (SqlDatabase) and
-`langchainx-vectorstore/postgres` (pgvector).
+Feature flags live in leaf crate manifests. The facade forwards selected integration features;
+for example, its `postgres` feature enables both `SQLDatabaseChain` and the pgvector store.
 
-The `test-utils` feature on the facade activates `langchainx-testsuite` as an optional dep.
+The `test-utils` facade feature exposes chain test utilities. The full conformance harness is
+consumed through the direct `langchainx-testsuite` development dependency.
 
 ## Migration Strategy
 
-1. Create `Cargo.toml` workspace manifest at root.
-2. Extract `langchainx-types` first — pure data types, no async deps.
-3. Extract `langchainx-core` next — traits + errors, depends on `types`.
-4. Extract remaining crates bottom-up following the DAG (prompt/memory/llm/embedding/splitters/
-   testsuite → chain → vectorstore/loaders/tools/router → agent → facade).
-5. After each crate extraction: `cargo build --all-features` and `cargo test --all-features`
-   must pass before moving to the next.
-6. The facade `langchainx` crate is written last; its `lib.rs` is `pub use` re-exports only.
-7. Update `examples/` imports — they should only need `langchainx::` to stay as-is if facade
-   re-exports are complete.
-8. Bump to `0.4.0` on publish (breaking change in crate structure, even if API is preserved).
+The migration was completed bottom-up: shared contracts, component crates, dependent chains and
+agents, then the root facade. Current validation uses `cargo xtask ci`.
 
 ## Out of Scope
 

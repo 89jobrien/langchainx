@@ -1,11 +1,11 @@
 ---
 name: rag
-description: VectorStore trait, Embedder trait, Retriever, document loaders, and ConversationalRetrievalQA.
+description: VectorStore trait, Embedder trait, Retriever, document loaders, and ConversationalRetrieverChain.
 ---
 
 <oneliner>
 RAG pipeline: load documents → embed → store in VectorStore → wrap in Retriever →
-pass to ConversationalRetrieverChainBuilder. Each backend is behind a feature flag.
+pass to ConversationalRetrieverChainBuilder. Optional backends are enabled with feature flags.
 </oneliner>
 
 <embedder-trait>
@@ -19,14 +19,14 @@ pub trait Embedder: Send + Sync {
 }
 ```
 
-Available embedders (each behind a feature flag):
+Available embedders:
 
 | Backend           | Struct              | Feature     |
 | ----------------- | ------------------- | ----------- |
 | OpenAI            | `OpenAiEmbedder`    | (default)   |
 | Ollama            | `OllamaEmbedder`    | `ollama`    |
 | FastEmbed (local) | `FastEmbed`         | `fastembed` |
-| MistralAI         | `MistralAiEmbedder` | `mistralai` |
+| MistralAI         | `MistralAIEmbedder` | `mistralai` |
 
 </embedder-trait>
 
@@ -38,9 +38,9 @@ Available embedders (each behind a feature flag):
 pub trait VectorStore: Send + Sync {
     type Options;
     async fn add_documents(&self, docs: &[Document], opt: &Self::Options)
-        -> Result<Vec<String>, Box<dyn Error>>;
+        -> Result<Vec<String>, VectorStoreError>;
     async fn similarity_search(&self, query: &str, limit: usize, opt: &Self::Options)
-        -> Result<Vec<Document>, Box<dyn Error>>;
+        -> Result<Vec<Document>, VectorStoreError>;
 }
 ```
 
@@ -72,21 +72,24 @@ let retriever = Retriever::new(vector_store, 5);  // 5 = num docs to retrieve
 ## Full RAG Pipeline (Postgres/pgvector example)
 
 ```rust
-// Cargo.toml: langchainx = { features = ["postgres"] }
+// Cargo.toml: langchainx = { version = "0.4", features = ["postgres"] }
 use langchainx::{
+    add_documents,
     chain::{Chain, ConversationalRetrieverChainBuilder},
     embedding::openai::OpenAiEmbedder,
     llm::openai::OpenAI,
     memory::SimpleMemory,
     prompt_args,
-    vectorstore::{pgvector::PgVectorBuilder, Retriever, VecStoreOptions},
+    schemas::Document,
+    vectorstore::{pgvector::StoreBuilder, Retriever, VecStoreOptions, VectorStore},
 };
 
 let embedder = OpenAiEmbedder::default();
+let documents = vec![Document::new("A document to index")];
 
-let store = PgVectorBuilder::new()
+let store = StoreBuilder::new()
     .embedder(embedder)
-    .connection_string("postgres://...")
+    .connection_url("postgres://...")
     .build()
     .await?;
 
@@ -102,7 +105,7 @@ let chain = ConversationalRetrieverChainBuilder::new()
     .build()?;
 
 let answer = chain.invoke(prompt_args! {
-    "input" => "Summarize the key points."
+    "question" => "Summarize the key points."
 }).await?;
 ```
 
@@ -115,9 +118,9 @@ All implement `Loader` returning `Stream<Item = Result<Document, LoaderError>>`.
 
 ```rust
 use futures::StreamExt;
-use langchainx::document_loaders::{TextLoader, CsvLoader, HtmlLoader};
+use langchainx::document_loaders::{CsvLoader, HtmlLoader, Loader, TextLoader};
 
-let mut stream = TextLoader::new("path/to/file.txt").load().await?;
+let mut stream = TextLoader::new("Document text").load().await?;
 while let Some(doc) = stream.next().await {
     let doc = doc?;
     println!("{}", doc.page_content);
@@ -125,5 +128,7 @@ while let Some(doc) = stream.next().await {
 ```
 
 Feature-gated loaders: `PdfLoader` (`lopdf`/`pdf-extract`), `GitCommitLoader` (`git`),
-`HtmlToMarkdownLoader` (`html-to-markdown`), `SourceCodeLoader` (`tree-sitter`).
+`HtmlToMarkdownLoader` (`html-to-markdown`), `SourceCodeLoader` (`tree-sitter`),
+`RssLoader` (`rss`), `SitemapLoader` (`sitemap`), and `GoogleDriveLoader` (`google-drive` on
+`langchainx-loaders`).
 </document-loaders>

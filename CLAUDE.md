@@ -5,11 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-# Build with all features (matches CI)
+# Debug build with all features
 cargo build --all-features
 
 # Run tests
 cargo test --all-features
+
+# Run the exact CI pipeline
+cargo xtask ci
 
 # Run a single test
 cargo test --all-features <test_name>
@@ -24,58 +27,65 @@ cargo fmt --all
 cargo run --example llm_chain --all-features
 ```
 
-CI runs `cargo fmt --check`, then `cargo build --release --all-features`, then `cargo test --release --all-features`. Match this locally before pushing.
+CI runs `cargo xtask ci`: format checking, Clippy, dependency audit, release build, and release
+tests. Run the same command locally before pushing.
 
 ## Architecture
 
-This is a Rust port of LangChain. The core abstractions are traits in `src/language_models/`, `src/chain/`, `src/tools/`, `src/embedding/`, and `src/vectorstore/`. All major components implement async traits via `async-trait`.
+This is a Rust port of LangChain organized as component crates under `crates/`. Root modules in
+`src/` are compatibility facades that re-export those crates.
 
-**Core trait layer** (`src/language_models/llm.rs`, `src/chain/chain_trait.rs`, `src/tools/tool.rs`):
+**Core trait layer**:
 
-- `LLM` — `generate(&[Message]) -> GenerateResult`, `invoke(&str) -> String`, `stream()`
-- `Chain` — `call(PromptArgs) -> GenerateResult`, `invoke(PromptArgs) -> String`, `execute()`, `stream()`
-- `Tool` — `name()`, `description()`, `parameters()` (OpenAI function-call JSON schema), `run(Value)`
+- `LLM` lives in `crates/langchainx-llm/src/language_models/llm.rs` and provides generation,
+  invocation, streaming, option registration, and message formatting.
+- `Chain` lives in `crates/langchainx-chain/src/chain_trait.rs` and provides calling, invocation,
+  execution, streaming, input validation, and input/output key discovery.
+- `Tool` lives in `crates/langchainx-core/src/tools.rs` and provides metadata, schema, input
+  parsing, calling, and typed execution through `ToolError`.
 
-**LLM backends** (`src/llm/`): OpenAI (via `async-openai`), Claude, DeepSeek, Qwen, Ollama. Each backend has a `client.rs`, `models.rs`, and `error.rs`. OpenAI-compatible APIs (DeepSeek, Qwen) reuse the OpenAI client with a custom base URL.
+**LLM backends** (`crates/langchainx-llm/src/`): OpenAI, Claude, DeepSeek, Qwen, and optional
+Ollama. Provider module layouts differ; do not assume every provider has the same files.
 
-**Chains** (`src/chain/`): `LLMChain` (basic prompt→LLM), `ConversationalChain` (with memory),
-`ConversationalRetrievalQA` (memory + retriever), `SequentialChain` (chains in series),
-`StuffDocuments` (stuffs retrieved docs into prompt), `SqlDatabase`. Each has a `builder.rs`
-using the builder pattern.
+**Chains** (`crates/langchainx-chain/src/`): `LLMChain`, `ConversationalChain`,
+`ConversationalRetrieverChain`, `SequentialChain`, `StuffDocument`, and the optional
+`SQLDatabaseChain`. Construction uses the corresponding builder types.
 
-**Memory** (`src/memory/`): `SimpleMemory`, `WindowBufferMemory`, `DummyMemory`. Memory is passed
-into chain builders as `Arc<dyn BaseMemory>`.
+**Memory** (`crates/langchainx-memory/src/`): `SimpleMemory`, `WindowBufferMemory`, and
+`DummyMemory`. Chain and agent builders receive `Arc<tokio::sync::Mutex<dyn BaseMemory>>`, usually
+constructed with `.into()`.
 
-**Embeddings** (`src/embedding/`): `Embedder` trait. Backends: OpenAI, Azure OpenAI, Ollama,
-FastEmbed (local), MistralAI — each behind a Cargo feature flag.
+**Embeddings** (`crates/langchainx-embedding/src/`): OpenAI and Azure OpenAI are always available;
+Ollama, FastEmbed, and MistralAI are feature-gated.
 
-**Vector stores** (`src/vectorstore/`): `VectorStore` trait. Backends: Postgres (pgvector),
-Qdrant, OpenSearch, SQLite (sqlite-vss or sqlite-vec), SurrealDB — each behind a feature flag.
+**Vector stores** (`crates/langchainx-vectorstore/src/`): Postgres, Qdrant, OpenSearch, SQLite
+(sqlite-vss or sqlite-vec), and SurrealDB, each behind a feature flag.
 
-**Document loaders** (`src/document_loaders/`): PDF, HTML, CSV, Pandoc, Git commits, source code.
-All implement a `Loader` trait returning `Stream<Item = Document>`.
+**Document loaders** (`crates/langchainx-loaders/src/`): text, PDF, HTML, CSV, JSON, Markdown,
+directories, Obsidian, Pandoc, Git commits, RSS, sitemaps, Google Drive, and source code. Loaders
+implement `Loader` and return streams of `Result<Document, LoaderError>`.
 
-**Agents** (`src/agent/`): `AgentExecutor` runs a tool-use loop. Two agent types: `ChatAgent`
-(ReAct-style, text parsing) and `OpenAIToolsAgent` (function-calling API).
+**Agents** (`crates/langchainx-agent/src/`): `AgentExecutor` runs the tool-use loop.
+`ConversationalAgent` uses ReAct-style text parsing; `OpenAiToolAgent` uses function calling.
 
-**Prompt system** (`src/prompt/`): `message_formatter!`, `fmt_message!`, `fmt_template!`,
-`fmt_placeholder!`, `template_fstring!`, `prompt_args!` macros compose prompt templates. Input
-variables are passed as `HashMap<String, Value>` (`PromptArgs`).
+**Prompt system** (`crates/langchainx-prompt/src/`): formatting and argument macros compose prompt
+templates. Inputs use `PromptArgs`.
 
-**Semantic routing** (`src/semantic_router/`): Routes inputs to handlers based on embedding
-similarity. Static (fixed routes) and dynamic (LLM-backed) variants.
+**Semantic routing** (`crates/langchainx-semantic-router/src/`): static and LLM-backed routing
+based on embedding similarity.
 
 ## Local-Only Files
 
-`.ctx/private/` is gitignored and read-only — meeting transcripts, parsed JSON, summaries,
-scratch data. Never commit or import from it. See godmode skill `private-ctx` for the full
-convention.
+`.ctx/private/` is gitignored and read-only — meeting transcripts, parsed JSON, summaries, and
+scratch data. Never commit or import from it.
 
 ## Feature Flags
 
 Most integrations are opt-in. Key flags: `postgres`, `qdrant`, `surrealdb`, `opensearch`,
 `sqlite-vss`, `sqlite-vec`, `ollama`, `fastembed`, `mistralai`, `git`, `lopdf`, `pdf-extract`,
-`html-to-markdown`, `tree-sitter`. Default features are empty — only core OpenAI/Claude/DeepSeek/
-Qwen work without flags.
+`html-to-markdown`, `tree-sitter`, `rss`, `sitemap`, `openapi-toolkit`, `mcp-toolkit`, and
+`plugin-toolkits`. Default features are empty — core OpenAI/Claude/DeepSeek/Qwen and OpenAI/Azure
+embeddings work without flags. Google Drive is available when depending directly on
+`langchainx-loaders` with its `google-drive` feature.
 
 @OPAVS.md

@@ -43,21 +43,16 @@ usage, making them safe to migrate with no downstream impact.
 
 ### Files to Modify
 
-**Task 1 — Loader** (17 files):
+**Task 1 — Loader**:
 - `crates/langchainx-loaders/src/document_loader.rs` (trait def)
 - `crates/langchainx-loaders/Cargo.toml`
-- 15 impl files: `csv_loader.rs`, `git_commit_loader.rs`,
-  `google_drive_loader/mod.rs`, `html_loader.rs`,
-  `html_to_markdown_loader.rs`, `json_loader.rs`,
-  `markdown_loader.rs`, `obsidian_loader.rs`, `pandoc_loader.rs`,
-  `pdf_loader/lo_loader.rs`, `pdf_loader/pdf_extract_loader.rs`,
-  `rss_loader.rs`, `sitemap_loader.rs`,
-  `source_code_loader/source_code_loader.rs`, `text_loader.rs`
+- Loader implementations under `crates/langchainx-loaders/src/`, including the
+  `google_drive_loader/`, `pdf_loader/`, and `source_code_loader/` modules
 
 **Task 2 — TextSplitter** (5 files):
 - `crates/langchainx-text-splitter/src/splitter.rs` (trait def)
 - `crates/langchainx-text-splitter/Cargo.toml`
-- 3 impl files: `markdown.rs`, `plain_text.rs`, `token.rs`
+- Implementations under `crates/langchainx-text-splitter/src/`
 
 ### Dependencies (no updates needed)
 
@@ -86,13 +81,13 @@ files need changes.
 ### Task 1: Remove async_trait from Loader trait + all impls
 
 **Crate**: `langchainx-loaders`
-**File(s)**: `crates/langchainx-loaders/src/document_loader.rs` + 13
-loader impl files + `Cargo.toml`
+**File(s)**: `crates/langchainx-loaders/src/document_loader.rs`, its implementations, and
+`crates/langchainx-loaders/Cargo.toml`
 **Run**: `cargo nextest run -p langchainx-loaders`
 
 1. In `document_loader.rs`: remove `use async_trait::async_trait` and
    `#[async_trait]` from the `Loader` trait definition.
-2. In each of the 15 loader files: remove `use async_trait::async_trait`
+2. In each loader implementation: remove `use async_trait::async_trait`
    and `#[async_trait]` from the `impl Loader for X` block.
 3. Check if `async-trait` is still used elsewhere in the crate (e.g.
    other traits). If not, remove it from `Cargo.toml` dependencies.

@@ -1,238 +1,96 @@
 ---
 name: testing
-description: JOB-257 — FakeLLM, in-process test doubles, writing offline chain/agent tests.
+description: JOB-257 — FakeLLM, shared conformance contracts, and offline chain/agent tests.
 ---
 
 <oneliner>
-Every chain test is currently #[ignore] because there is no FakeLLM. Use FakeLLM from
-src/test_utils to write offline tests. Never call real APIs in unit tests.
+Use deterministic fakes from `langchainx-testsuite` for chain, agent, embedding, tool, and
+vector-store tests. Offline conformance and e2e tests run in CI; tests that need live providers,
+local services, or external tools are ignored.
 </oneliner>
 
 <current-state>
-## Current State (JOB-257)
+## Current State
 
-Every chain and agent test is gated by `#[ignore]`:
+The `langchainx-testsuite` crate provides reusable contracts and these fakes:
 
-```rust
-#[tokio::test]
-#[ignore]  // requires live OPENAI_API_KEY
-async fn test_invoke_chain() { ... }
-```
+- `FakeLLM`
+- `FakeEmbedder`
+- `ScriptedAgent`
+- `EchoTool`
+- `InMemoryVectorStore`
 
-There is zero automated test coverage for chain or agent behavior.
+Root conformance tests live in `tests/conformance_*.rs`. Tier-one integration coverage lives in
+`tests/e2e_offline.rs` and requires no network or API key. Tests explicitly marked `#[ignore]`
+cover live providers or services.
 </current-state>
 
-<fakellm>
-## FakeLLM (implement in src/test_utils.rs)
+<fake-llm>
+## FakeLLM
 
 ```rust
-// src/test_utils.rs — gated behind #[cfg(any(test, feature = "test-utils"))]
-use std::collections::VecDeque;
-use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
-use tokio::sync::Mutex;
-use async_trait::async_trait;
-use langchainx::{
-    language_models::{llm::LLM, options::CallOptions, GenerateResult, LLMError},
-    schemas::{Message, StreamData},
-};
+use langchainx_testsuite::fakes::FakeLLM;
 
-#[derive(Clone)]
-pub struct FakeLLM {
-    pub responses: Arc<Mutex<VecDeque<String>>>,
-    pub call_count: Arc<AtomicUsize>,
-}
-
-impl FakeLLM {
-    pub fn new(responses: Vec<&str>) -> Self {
-        Self {
-            responses: Arc::new(Mutex::new(
-                responses.into_iter().map(String::from).collect()
-            )),
-            call_count: Arc::new(AtomicUsize::new(0)),
-        }
-    }
-
-    pub fn call_count(&self) -> usize {
-        self.call_count.load(Ordering::SeqCst)
-    }
-}
-
-#[async_trait]
-impl LLM for FakeLLM {
-    async fn generate(&self, _messages: &[Message]) -> Result<GenerateResult, LLMError> {
-        self.call_count.fetch_add(1, Ordering::SeqCst);
-        let mut responses = self.responses.lock().await;
-        let generation = responses.pop_front().unwrap_or_default();
-        Ok(GenerateResult { generation, ..Default::default() })
-    }
-
-    async fn stream(
-        &self,
-        _messages: &[Message],
-    ) -> Result<std::pin::Pin<Box<dyn futures::Stream<Item = Result<StreamData, LLMError>> + Send>>, LLMError> {
-        unimplemented!("FakeLLM::stream — use FakeStreamingLLM for stream tests")
-    }
-}
+let fake = FakeLLM::new(["first response", "second response"]);
+assert_eq!(fake.call_count(), 0);
 ```
 
-</fakellm>
+`FakeLLM` implements `LLM`, returns queued responses in order from both `generate()` and
+`stream()`, and returns an empty response after the queue is exhausted.
+</fake-llm>
 
 <writing-tests>
 ## Writing Offline Chain Tests
 
 ```rust
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::test_utils::FakeLLM;
-    use langchainx::{
-        chain::{Chain, LLMChainBuilder},
-        message_formatter, fmt_template,
-        prompt::{HumanMessagePromptTemplate, MessageOrTemplate},
-        prompt_args, template_fstring,
-    };
-
-    #[tokio::test]
-    async fn test_llm_chain_invoke() {
-        let fake = FakeLLM::new(vec!["Hello from FakeLLM!"]);
-
-        let prompt = message_formatter![
-            fmt_template!(HumanMessagePromptTemplate::new(
-                template_fstring!("{input}", "input")
-            )),
-        ];
-
-        let chain = LLMChainBuilder::new()
-            .llm(fake.clone())
-            .prompt(prompt)
-            .build()
-            .unwrap();
-
-        let result = chain.invoke(prompt_args! { "input" => "Hi" }).await.unwrap();
-        assert_eq!(result, "Hello from FakeLLM!");
-        assert_eq!(fake.call_count(), 1);
-    }
-
-    #[tokio::test]
-    async fn test_chain_returns_error_on_empty_responses() {
-        let fake = FakeLLM::new(vec![]); // no responses queued
-        let chain = LLMChainBuilder::new()
-            .llm(fake)
-            .prompt(prompt)
-            .build()
-            .unwrap();
-
-        let result = chain.invoke(prompt_args! { "input" => "Hi" }).await.unwrap();
-        assert_eq!(result, ""); // unwrap_or_default in FakeLLM
-    }
-}
-```
-
-</writing-tests>
-
-<local-llm>
-## Local LLMs for Tests Needing Real Generated Output
-
-When a test requires actual language model reasoning (not canned responses), use a small
-local model via Ollama instead of a cloud API. This keeps tests offline, fast, and free.
-
-### Setup
-
-```bash
-# Install Ollama: https://ollama.com
-ollama pull qwen2.5:0.5b    # 400MB — fastest, good for basic reasoning
-ollama pull llama3.2:1b     # 1.3GB — better quality
-ollama pull phi3:mini        # 2.2GB — strong reasoning
-```
-
-### Using Ollama in Tests
-
-```rust
-// Cargo.toml: langchainx = { features = ["ollama"] }
+use langchainx::{
+    chain::{Chain, LLMChainBuilder},
+    fmt_template, message_formatter,
+    prompt::HumanMessagePromptTemplate,
+    prompt_args, template_fstring,
+};
+use langchainx_testsuite::fakes::FakeLLM;
 
 #[tokio::test]
-#[cfg_attr(not(feature = "local-llm-tests"), ignore)]
-async fn test_chain_with_real_generation() {
-    use langchainx::llm::ollama::client::Ollama;
-
-    let llm = Ollama::default()
-        .with_model("qwen2.5:0.5b")  // smallest available
-        .with_base_url("http://localhost:11434");
-
+async fn llm_chain_uses_fake_response() {
+    let fake = FakeLLM::new(["Hello from FakeLLM!"]);
+    let prompt = message_formatter![fmt_template!(HumanMessagePromptTemplate::new(
+        template_fstring!("{input}", "input")
+    ))];
     let chain = LLMChainBuilder::new()
-        .llm(llm)
+        .llm(fake.clone())
         .prompt(prompt)
         .build()
-        .unwrap();
+        .expect("valid chain");
 
-    let result = chain.invoke(prompt_args! {
-        "input" => "Say only the word 'pong'."
-    }).await.unwrap();
+    let result = chain
+        .invoke(prompt_args! { "input" => "Hi" })
+        .await
+        .expect("fake invocation succeeds");
 
-    assert!(result.to_lowercase().contains("pong"));
+    assert_eq!(result, "Hello from FakeLLM!");
+    assert_eq!(fake.call_count(), 1);
 }
 ```
+</writing-tests>
 
-### Feature Flag
-
-Add to `Cargo.toml` to gate local-LLM tests separately from cloud tests:
-
-```toml
-[features]
-local-llm-tests = ["ollama"]
-```
-
-Run local LLM tests:
+<commands>
+## Commands
 
 ```bash
-cargo test --features local-llm-tests -- --ignored
+cargo nextest run --workspace
+cargo nextest run --test e2e_offline
+cargo nextest run --test 'conformance_*'
+cargo test --all-features -- --ignored  # requires the documented external prerequisites
 ```
-
-### What to Assert
-
-Local LLM tests should verify **doneness, not correctness**. The model completed the task
-and returned something — not that it returned a specific string.
-
-```rust
-// WRONG — brittle, model-dependent phrasing
-assert_eq!(result, "The capital of France is Paris.");
-assert!(result.contains("Paris"));
-
-// CORRECT — verify task completion
-assert!(!result.is_empty(), "model returned no output");
-assert!(result.len() > 10, "response too short to be a real answer");
-
-// CORRECT — verify structural properties, not content
-assert!(result.trim().ends_with('.') || result.trim().ends_with('?') || result.trim().ends_with('!'),
-    "response should be a complete sentence");
-
-// CORRECT — for agent/tool tests, verify the tool was called
-assert!(executor_called_tool, "agent should have invoked the tool");
-assert!(!result.is_empty(), "agent should have produced a final answer");
-```
-
-Test failure means the chain/agent **broke** (panicked, returned error, returned empty),
-not that the model gave a different phrasing than expected.
-
-### Model Selection Guide
-
-| Model          | Size  | Use for                                     |
-| -------------- | ----- | ------------------------------------------- |
-| `qwen2.5:0.5b` | 400MB | basic doneness checks (non-empty, no panic) |
-| `llama3.2:1b`  | 1.3GB | chain flow tests, multi-turn memory         |
-| `phi3:mini`    | 2.2GB | agent tool-use loop tests                   |
-
-Always use the smallest model that passes the test — prefer `qwen2.5:0.5b` by default.
-</local-llm>
+</commands>
 
 <rules>
 ## Testing Rules
 
-- Unit tests: use FakeLLM — no network, no model, deterministic
-- Tests needing real generation: use Ollama local models, gate with `#[cfg_attr(not(feature = "local-llm-tests"), ignore)]`
-- Cloud API tests: stay `#[ignore]` in `tests/integration/`, require explicit env var
-- Remove `#[ignore]` only after replacing the live-API call with FakeLLM or local Ollama
-- Use `assert_eq!(fake.call_count(), N)` to verify chain invocation counts
-- For error-path tests, implement a `FailingLLM` that always returns `Err(LLMError::...)`
-- Never use `OPENAI_API_KEY` or `CLAUDE_API_KEY` in automated CI
-  </rules>
+- Use fakes for deterministic unit, conformance, and offline e2e tests.
+- Never access cloud APIs from the default CI test suite.
+- Keep live-provider tests marked `#[ignore]` and document their required environment variables.
+- Add shared trait assertions to `langchainx-testsuite::contracts`, not to every implementation.
+- Verify observable behavior and call counts rather than implementation details.
+</rules>

@@ -18,9 +18,9 @@ directly from the codebase. Without them you will use stale patterns.
 | `llm-backends` | Constructing an LLM (OpenAI, Claude, DeepSeek, Qwen, Ollama), CallOptions |
 | `chains`       | Working with any Chain type or the Chain trait                            |
 | `tools`        | Implementing a Tool, calling tools from agents                            |
-| `agents`       | AgentExecutor, ChatAgent, OpenAIToolsAgent, Agent trait                   |
+| `agents`       | AgentExecutor, ConversationalAgent, OpenAiToolAgent, Agent trait          |
 | `memory`       | BaseMemory, SimpleMemory, WindowBufferMemory, Arc<Mutex> patterns         |
-| `rag`          | VectorStore, Embedder, document loaders, ConversationalRetrievalQA        |
+| `rag`          | VectorStore, Embedder, document loaders, ConversationalRetrieverChain     |
 
 ### Architectural Issues (JOB-251–257)
 
@@ -54,8 +54,9 @@ cargo clippy --all-features -- -D warnings
 cargo fmt --all -- --check
 ```
 
-All chain/agent tests are currently `#[ignore]` pending FakeLLM (JOB-257). Run ignored tests
-only with a live API key:
+Chain and agent conformance tests use `langchainx-testsuite` fakes and run offline. Tests marked
+`#[ignore]` exercise live providers or external tools and services; run them only when their
+documented prerequisites are available:
 
 ```bash
 cargo test --all-features -- --ignored

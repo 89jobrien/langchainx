@@ -1,6 +1,6 @@
 ---
 name: chains
-description: All Chain types — LLMChain, ConversationalChain, SequentialChain, StuffDocuments, ConversationalRetrievalQA, SqlDatabaseChain.
+description: All Chain types — LLMChain, ConversationalChain, SequentialChain, StuffDocument, ConversationalRetrieverChain, SQLDatabaseChain.
 ---
 
 <oneliner>
@@ -16,9 +16,9 @@ usage, stream() for streaming. ConversationalChain needs memory; retrieval chain
 | `LLMChain`                     | `LLMChainBuilder`                     | prompt, llm                                     |
 | `ConversationalChain`          | `ConversationalChainBuilder`          | llm (memory optional, defaults to SimpleMemory) |
 | `SequentialChain`              | `SequentialChainBuilder`              | chains vec, input/output key mapping            |
-| `StuffDocumentsChain`          | `StuffDocumentBuilder`                | llm (or a prompt)                               |
+| `StuffDocument`                | `StuffDocumentBuilder`                | llm; prompt optional                            |
 | `ConversationalRetrieverChain` | `ConversationalRetrieverChainBuilder` | llm, retriever                                  |
-| `SqlDatabaseChain`             | `SqlDatabaseChainBuilder`             | llm, datasource                                 |
+| `SQLDatabaseChain`             | `SQLDatabaseChainBuilder`             | llm, datasource, `postgres` feature             |
 
 </chain-types>
 
@@ -66,7 +66,7 @@ let chain = SequentialChainBuilder::new()
 </sequential>
 
 <stuff-documents>
-## StuffDocumentsChain
+## StuffDocument
 
 Stuffs retrieved documents into the prompt context.
 
@@ -82,7 +82,7 @@ Used internally by `ConversationalRetrieverChain` and `question_answering::load_
 </stuff-documents>
 
 <retrieval-qa>
-## ConversationalRetrievalQA
+## ConversationalRetrieverChain
 
 ```rust
 use langchainx::{
@@ -102,7 +102,7 @@ let chain = ConversationalRetrieverChainBuilder::new()
     .build()?;
 
 let answer = chain.invoke(prompt_args! {
-    "input" => "What does the document say about X?"
+    "question" => "What does the document say about X?"
 }).await?;
 ```
 
@@ -123,6 +123,6 @@ while let Some(chunk) = stream.next().await {
 }
 ```
 
-Note: chains with memory do NOT automatically save memory when using `stream()` — only
-`call()` and `invoke()` save to memory.
+Conversational chains save the human message and completed streamed response to memory after the
+stream is exhausted.
 </streaming-chain>
