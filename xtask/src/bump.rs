@@ -18,6 +18,7 @@ enum VersionError {
     UnknownLevel { level: String },
 }
 
+/// Updates the workspace version using a bump level or exact semantic version.
 pub fn bump(root: &Path, level: &str) -> Result<()> {
     let manifest_path = root.join("Cargo.toml");
     let content = fs::read_to_string(&manifest_path)?;

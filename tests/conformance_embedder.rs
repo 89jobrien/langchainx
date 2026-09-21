@@ -1,3 +1,5 @@
+//! Conformance tests for deterministic, dimensionally consistent embeddings.
+
 /// Conformance tests for the `Embedder` trait contract.
 ///
 /// Every `Embedder` impl must satisfy:

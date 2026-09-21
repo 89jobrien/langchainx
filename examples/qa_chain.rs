@@ -1,3 +1,5 @@
+//! Answers a question by stuffing supplied documents into an OpenAI chain.
+
 use langchainx::{
     chain::{Chain, StuffDocumentBuilder},
     llm::openai::OpenAI,

@@ -1,3 +1,5 @@
+//! Fuzzes `HtmlLoader` with arbitrary bytes and drains produced documents.
+
 #![no_main]
 use libfuzzer_sys::fuzz_target;
 

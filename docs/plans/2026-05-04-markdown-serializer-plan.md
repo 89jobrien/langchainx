@@ -49,18 +49,21 @@ that serializes freely to JSON and optionally YAML.
 2. Implement — add to `Cargo.toml`:
 
    Under `[dependencies]`:
+
    ```toml
    serde      = { version = "1", features = ["derive"] }
    serde_yaml = { version = "0.9", optional = true }
    ```
 
    Under `[features]`:
+
    ```toml
    yaml = ["dep:serde_yaml"]
    ```
 
 3. Verify:
-   ```
+
+   ```text
    cargo check -p langchainx-loaders --features yaml  → clean
    cargo check -p langchainx-loaders                  → clean (no yaml)
    ```
@@ -76,6 +79,7 @@ that serializes freely to JSON and optionally YAML.
 **Run**: `cargo nextest run -p langchainx-loaders`
 
 1. Write failing test:
+
    ```rust
    #[cfg(test)]
    mod tests {
@@ -97,6 +101,7 @@ that serializes freely to JSON and optionally YAML.
        }
    }
    ```
+
    Run: `cargo nextest run -p langchainx-loaders -- test_types_are_constructible`
    Expected: FAIL (file doesn't exist yet)
 
@@ -154,13 +159,15 @@ that serializes freely to JSON and optionally YAML.
    ```
 
 3. Register in `crates/langchainx-loaders/src/lib.rs` — add after `mod markdown_loader;`:
+
    ```rust
    mod markdown_serializer;
    pub use markdown_serializer::*;
    ```
 
 4. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-loaders -- test_types_are_constructible  → green
    cargo clippy -p langchainx-loaders -- -D warnings                        → zero warnings
    ```
@@ -173,11 +180,13 @@ that serializes freely to JSON and optionally YAML.
 
 **Crate**: `langchainx-loaders`
 **File(s)**:
+
 - `crates/langchainx-loaders/src/markdown_serializer.rs`
 - `crates/langchainx-loaders/src/markdown_loader.rs`
 **Run**: `cargo nextest run -p langchainx-loaders`
 
 1. Write failing test (in `markdown_serializer.rs`):
+
    ```rust
    #[test]
    fn test_parse_frontmatter_extracts_keys() {
@@ -196,6 +205,7 @@ that serializes freely to JSON and optionally YAML.
        assert_eq!(body, src);
    }
    ```
+
    Run: `cargo nextest run -p langchainx-loaders -- test_parse_frontmatter`
    Expected: FAIL
 
@@ -252,7 +262,8 @@ that serializes freely to JSON and optionally YAML.
    ```
 
 3. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-loaders  → all green (including existing loader tests)
    cargo clippy -p langchainx-loaders -- -D warnings  → zero warnings
    ```
@@ -268,6 +279,7 @@ that serializes freely to JSON and optionally YAML.
 **Run**: `cargo nextest run -p langchainx-loaders -- parse_sections`
 
 1. Write failing tests:
+
    ```rust
    #[test]
    fn test_parse_sections_single_heading() {
@@ -296,6 +308,7 @@ that serializes freely to JSON and optionally YAML.
        assert_eq!(sections[1].title, "Two");
    }
    ```
+
    Run: `cargo nextest run -p langchainx-loaders -- test_parse_sections`
    Expected: FAIL
 
@@ -443,7 +456,8 @@ that serializes freely to JSON and optionally YAML.
    ```
 
 3. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-loaders -- test_parse_sections  → green
    cargo clippy -p langchainx-loaders -- -D warnings               → zero warnings
    ```
@@ -459,6 +473,7 @@ that serializes freely to JSON and optionally YAML.
 **Run**: `cargo nextest run -p langchainx-loaders -- test_nested`
 
 1. Write failing tests:
+
    ```rust
    #[test]
    fn test_nested_h2_under_h1() {
@@ -492,13 +507,15 @@ that serializes freely to JSON and optionally YAML.
        assert_eq!(l2[0].children[0].content, "Deep.");
    }
    ```
+
    Run: `cargo nextest run -p langchainx-loaders -- test_nested`
    Expected: FAIL (tests don't exist yet)
 
 2. Add tests to the `#[cfg(test)]` block in `markdown_serializer.rs` (copy from above).
 
 3. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-loaders -- test_nested  → green
    ```
 
@@ -513,6 +530,7 @@ that serializes freely to JSON and optionally YAML.
 **Run**: `cargo nextest run -p langchainx-loaders -- test_markdown_document`
 
 1. Write failing tests:
+
    ```rust
    #[test]
    fn test_from_str_full_document() {
@@ -543,6 +561,7 @@ that serializes freely to JSON and optionally YAML.
        assert_eq!(doc.sections[0].title, "Test");
    }
    ```
+
    Run: `cargo nextest run -p langchainx-loaders -- test_markdown_document`
    Expected: FAIL
 
@@ -576,7 +595,8 @@ that serializes freely to JSON and optionally YAML.
    ```
 
 3. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-loaders -- test_markdown_document  → green
    cargo nextest run -p langchainx-loaders                            → all green
    cargo clippy -p langchainx-loaders -- -D warnings                  → zero warnings
@@ -593,6 +613,7 @@ that serializes freely to JSON and optionally YAML.
 **Run**: `cargo nextest run -p langchainx-loaders --features yaml -- test_to_yaml`
 
 1. Write failing test (gated on `yaml` feature):
+
    ```rust
    #[cfg(feature = "yaml")]
    #[test]
@@ -604,13 +625,15 @@ that serializes freely to JSON and optionally YAML.
        assert!(yaml.contains("sections"));
    }
    ```
+
    Run: `cargo nextest run -p langchainx-loaders --features yaml -- test_to_yaml`
    Expected: FAIL (test doesn't exist yet / to_yaml not yet confirmed working)
 
 2. Add test to `#[cfg(test)]` block in `markdown_serializer.rs`.
 
 3. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-loaders --features yaml -- test_to_yaml  → green
    cargo check -p langchainx-loaders                                         → clean (no yaml)
    cargo check -p langchainx-loaders --features yaml                         → clean
@@ -625,7 +648,7 @@ that serializes freely to JSON and optionally YAML.
 
 Run before declaring done:
 
-```
+```text
 cargo nextest run -p langchainx-loaders                    # base feature set
 cargo nextest run -p langchainx-loaders --features yaml    # yaml feature
 cargo clippy -p langchainx-loaders -- -D warnings

@@ -1,3 +1,5 @@
+//! Integration tests for MCP discovery, schema sanitization, limits, and redaction.
+
 #![cfg(feature = "mcp-toolkit")]
 
 use std::{

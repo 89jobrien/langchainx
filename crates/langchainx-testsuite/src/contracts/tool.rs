@@ -1,3 +1,5 @@
+//! Conformance assertions for tool metadata, execution, and default input parsing.
+
 use std::sync::Arc;
 
 use langchainx_core::tools::Tool;

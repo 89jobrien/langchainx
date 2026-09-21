@@ -1,3 +1,5 @@
+//! Sanitization and size limits for source excerpts attached to diagnostics.
+
 use miette::NamedSource;
 use url::Url;
 

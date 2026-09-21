@@ -1,3 +1,5 @@
+//! Conformance tests for `Tool` implementations and default input parsing.
+
 /// Conformance tests for the `Tool` trait contract.
 ///
 /// Every `Tool` impl must satisfy:

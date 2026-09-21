@@ -1,3 +1,5 @@
+//! Embeds documents locally with FastEmbed's default and custom models.
+
 #[cfg(feature = "fastembed")]
 use langchainx::embedding::{Embedder, EmbeddingModel, FastEmbed, InitOptions, TextEmbedding};
 

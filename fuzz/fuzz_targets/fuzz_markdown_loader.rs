@@ -1,3 +1,5 @@
+//! Fuzzes `MarkdownLoader` with arbitrary UTF-8 input and drains produced documents.
+
 #![no_main]
 use libfuzzer_sys::fuzz_target;
 

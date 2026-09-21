@@ -1,3 +1,5 @@
+//! Black-box tests for xtask help handling and argument validation.
+
 use std::process::Command;
 
 fn xtask() -> Command {

@@ -1,3 +1,5 @@
+//! Conformance assertions for generation, invocation, streaming, and message formatting.
+
 use futures_util::StreamExt;
 use langchainx_core::schemas::Message;
 use langchainx_llm::language_models::llm::LLM;

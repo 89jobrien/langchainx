@@ -1,3 +1,5 @@
+//! Adapters for bounded MCP calls that return validated untrusted-data envelopes.
+
 use std::sync::Arc;
 
 use async_trait::async_trait;

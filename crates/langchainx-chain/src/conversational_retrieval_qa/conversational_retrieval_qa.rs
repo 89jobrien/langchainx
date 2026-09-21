@@ -16,11 +16,6 @@ use crate::{
     prompt::PromptArgs,
     schemas::{BaseMemory, Message, Retriever, StreamData},
 };
-// _conversationalRetrievalQADefaultInputKey             = "question"
-// _conversationalRetrievalQADefaultSourceDocumentKey    = "source_documents"
-// 	_conversationalRetrievalQADefaultGeneratedQuestionKey = "generated_question"
-// )
-
 const CONVERSATIONAL_RETRIEVAL_QA_DEFAULT_SOURCE_DOCUMENT_KEY: &str = "source_documents";
 const CONVERSATIONAL_RETRIEVAL_QA_DEFAULT_GENERATED_QUESTION_KEY: &str = "generated_question";
 

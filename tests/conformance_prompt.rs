@@ -1,3 +1,5 @@
+//! Conformance tests for prompt formatting and message-template contracts.
+
 /// Conformance tests for the prompt layer contracts.
 ///
 /// PromptFromatter contract:

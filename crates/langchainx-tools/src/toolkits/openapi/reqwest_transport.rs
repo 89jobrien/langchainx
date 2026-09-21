@@ -1,3 +1,5 @@
+//! Redirect-free reqwest transport pinned to policy-authorized addresses.
+
 use std::{
     net::SocketAddr,
     pin::Pin,

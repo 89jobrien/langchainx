@@ -1,3 +1,5 @@
+//! Generates a query embedding with an Azure OpenAI deployment.
+
 use langchainx::embedding::{
     embedder_trait::Embedder,
     openai::openai_embedder::{AzureConfig, OpenAiEmbedder},

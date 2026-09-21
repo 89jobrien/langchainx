@@ -1,3 +1,5 @@
+//! Demonstrates direct OpenAI calls, formatted prompts, and message placeholders.
+
 use langchainx::{
     chain::{Chain, LLMChainBuilder},
     fmt_message, fmt_placeholder, fmt_template,

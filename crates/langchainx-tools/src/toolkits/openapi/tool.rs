@@ -1,3 +1,5 @@
+//! Execution of generated OpenAPI tools with policy checks and bounded responses.
+
 use std::sync::Arc;
 
 use async_trait::async_trait;

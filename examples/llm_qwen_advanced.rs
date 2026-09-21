@@ -1,3 +1,5 @@
+//! Demonstrates configured and streaming requests to Qwen models.
+
 use futures::StreamExt;
 use langchainx::{
     language_models::{llm::LLM, options::CallOptions},

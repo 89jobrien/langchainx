@@ -1,3 +1,5 @@
+//! Conformance assertions for insertion, search limits, and document round trips.
+
 use langchainx_core::schemas::Document;
 use langchainx_vectorstore::VectorStore;
 use serde_json::json;

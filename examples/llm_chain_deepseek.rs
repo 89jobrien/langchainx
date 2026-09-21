@@ -1,3 +1,5 @@
+//! Runs a templated LLM chain with a configured DeepSeek chat model.
+
 use langchainx::{
     chain::{chain_trait::Chain, llm_chain::LLMChainBuilder},
     language_models::options::CallOptions,

@@ -1,3 +1,5 @@
+//! Internal parameter and operation models used by generated OpenAPI tools.
+
 use serde_json::Value;
 use url::Url;
 

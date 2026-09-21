@@ -1,3 +1,5 @@
+//! Selects a semantic route and invokes its attached SerpAPI tool.
+
 use langchainx::{
     embedding::openai::OpenAiEmbedder,
     semantic_router::{AggregationMethod, RouteLayerBuilder, Router},

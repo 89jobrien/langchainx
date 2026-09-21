@@ -1,3 +1,5 @@
+//! Generates a query embedding with Mistral AI.
+
 #[cfg(feature = "mistralai")]
 use langchainx::embedding::{embedder_trait::Embedder, mistralai::MistralAIEmbedder};
 

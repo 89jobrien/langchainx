@@ -22,7 +22,7 @@ established `from_path` / `new(reader)` constructor pattern.
 
 ### New modules
 
-```
+```text
 src/document_loaders/
   markdown_loader/
     mod.rs
@@ -55,7 +55,7 @@ pub trait Loader: Send + Sync {
 
 ### Data flow
 
-```
+```text
 Source (file / URL / reader)
   -> Loader::load()
     -> parse content

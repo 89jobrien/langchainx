@@ -1,3 +1,5 @@
+//! Converts web-page text into chunked OpenAI speech and merges it with FFmpeg.
+
 use std::{io::Cursor, process::Stdio};
 
 use futures::StreamExt;

@@ -1,3 +1,5 @@
+//! Authorized HTTP request and response types plus the OpenAPI transport abstraction.
+
 use std::{fmt, pin::Pin};
 
 use async_trait::async_trait;

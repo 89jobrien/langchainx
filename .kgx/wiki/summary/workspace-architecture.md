@@ -4,13 +4,13 @@ source_document: arch_workspace
 tags: [summary, architecture]
 ---
 
-# Workspace Architecture
+## Workspace Architecture
 
 langchainx is a Rust port of LangChain organized as a Cargo workspace.
 
-## Crate Dependency Graph
+### Crate Dependency Graph
 
-```
+```text
 langchainx (facade)
   +-- langchainx-core (schemas, errors, Tool trait)
   +-- langchainx-llm (LLM trait, backends)
@@ -36,7 +36,7 @@ langchainx (facade)
   +-- langchainx-testsuite (development-only contracts and fakes)
 ```
 
-## Core Traits
+### Core Traits
 
 - [[LLM-trait]] — `generate`, `invoke`, `stream`
 - [[Chain-trait]] — `call`, `invoke`, `execute`, `stream`
@@ -44,7 +44,7 @@ langchainx (facade)
 - [[Embedder-trait]] — embedding vectors
 - [[VectorStore-trait]] — `add_documents`, `similarity_search`
 
-## Pattern
+### Pattern
 
 Object-safe async traits use `async-trait`; traits without dynamic dispatch may use native async
 methods. Optional backends are feature-gated. The facade crate re-exports runtime components;

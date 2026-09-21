@@ -1,3 +1,5 @@
+//! Answers natural-language questions by querying PostgreSQL through an LLM chain.
+
 // To run this example execute: cargo run --example sql_chain --features postgres
 
 #[cfg(feature = "postgres")]

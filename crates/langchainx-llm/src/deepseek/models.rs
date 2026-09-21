@@ -13,6 +13,7 @@ pub(crate) struct DeepseekMessage {
 }
 
 impl DeepseekMessage {
+    /// Creates a DeepSeek message without a name or reasoning content.
     pub fn new<S: Into<String>>(role: S, content: S) -> Self {
         Self {
             role: role.into(),
@@ -22,6 +23,7 @@ impl DeepseekMessage {
         }
     }
 
+    /// Converts a langchainx message to DeepSeek's role and content schema.
     pub fn from_message(message: &Message) -> Self {
         Self::new(message.message_type.role_str(), &message.content)
     }

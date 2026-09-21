@@ -1,3 +1,5 @@
+//! Stores embedded documents in Qdrant for interactive similarity search.
+
 // To run this example execute: cargo run --example vector_store_qdrant --features qdrant
 
 #[cfg(feature = "qdrant")]

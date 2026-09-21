@@ -1,3 +1,5 @@
+//! Scripted agent for planning and executor tests.
+
 use std::collections::VecDeque;
 use std::sync::Arc;
 

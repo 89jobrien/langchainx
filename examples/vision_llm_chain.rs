@@ -1,3 +1,5 @@
+//! Sends a base64-encoded image through a multimodal OpenAI LLM chain.
+
 use base64::prelude::*;
 use langchainx::chain::{Chain, LLMChainBuilder};
 use langchainx::llm::OpenAI;

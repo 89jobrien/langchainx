@@ -1,3 +1,5 @@
+//! Generates a message response with the DeepSeek chat model.
+
 use langchainx::language_models::llm::LLM;
 use langchainx::llm::Deepseek;
 use langchainx::schemas::Message;

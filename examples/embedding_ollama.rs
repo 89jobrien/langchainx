@@ -1,3 +1,5 @@
+//! Generates a query embedding with Ollama's `nomic-embed-text` model.
+
 #[cfg(feature = "ollama")]
 use langchainx::embedding::{embedder_trait::Embedder, ollama::ollama_embedder::OllamaEmbedder};
 

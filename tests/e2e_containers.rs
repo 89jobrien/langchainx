@@ -1,3 +1,5 @@
+//! smolvm-backed end-to-end tests for pgvector and Qdrant vector stores.
+
 /// Tier 3 — full-stack e2e tests using smolvm (no Docker required).
 ///
 /// Images are pre-packed into `.smolmachine` artifacts on first run and cached at

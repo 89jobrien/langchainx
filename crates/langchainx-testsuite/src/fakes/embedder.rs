@@ -1,3 +1,5 @@
+//! Deterministic fixed-dimension embedder for conformance tests.
+
 use async_trait::async_trait;
 use langchainx_embedding::{Embedder, EmbedderError};
 

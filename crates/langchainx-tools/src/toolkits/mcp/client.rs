@@ -1,3 +1,5 @@
+//! MCP data types, content validation, and the discovery, call, and close interface.
+
 use std::fmt::{self, Debug, Formatter};
 
 use async_trait::async_trait;

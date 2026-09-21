@@ -57,8 +57,9 @@ All methods default to pass-through. Middleware composes as
 `Vec<Arc<dyn Middleware>>` on AgentExecutor.
 
 **Execution order (onion model)**:
+
 - before: mw1 -> mw2 -> mw3 -> tool
-- after:  mw3 -> mw2 -> mw1
+- after: mw3 -> mw2 -> mw1
 
 First `Err` in before-chain short-circuits. Transformed values thread
 through each layer.
@@ -127,6 +128,7 @@ pub fn with_middleware_stack(mut self, stack: Vec<Arc<dyn Middleware>>) -> Self
 ```
 
 Executor loop changes:
+
 - Before `agent.plan()`: run `before_plan` chain
 - After `agent.plan()`: run `after_plan` chain
 - Before `tool.call()`: run `before_tool_call` chain (transforms input)

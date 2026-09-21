@@ -1,3 +1,5 @@
+//! Conformance assertions for diagnostic codes, help, severity, and source text.
+
 use langchainx_diagnostics::{Diagnostic, Severity};
 
 /// Asserts that a diagnostic exposes a code within the expected namespace.

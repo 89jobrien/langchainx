@@ -1,3 +1,5 @@
+//! Synthesizes speech with OpenAI and demonstrates optional custom output storage.
+
 use async_trait::async_trait;
 use langchainx::tools::{SpeechStorage, Text2SpeechOpenAI, Tool};
 

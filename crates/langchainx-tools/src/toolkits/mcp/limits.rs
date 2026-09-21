@@ -1,3 +1,5 @@
+//! Validated discovery, schema, framing, concurrency, and timeout limits for MCP clients.
+
 use std::time::Duration;
 
 use super::McpClientError;

@@ -25,7 +25,7 @@ Both depend on wave 1 being merged first. Wave 2 is independently shippable afte
 
 ### New modules
 
-```
+```text
 src/document_loaders/
   obsidian_loader/
     mod.rs

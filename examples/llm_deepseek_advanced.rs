@@ -1,3 +1,5 @@
+//! Demonstrates configured, streaming, reasoning, and JSON-mode DeepSeek requests.
+
 use futures::StreamExt;
 use langchainx::{
     language_models::{llm::LLM, options::CallOptions},

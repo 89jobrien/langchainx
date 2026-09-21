@@ -1,3 +1,5 @@
+//! Bounded asynchronous MCP stdio client with request correlation and process cleanup.
+
 use std::{
     collections::{BTreeMap, HashMap, HashSet, hash_map::Entry},
     ffi::OsString,

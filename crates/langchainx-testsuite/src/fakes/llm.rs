@@ -1,3 +1,5 @@
+//! Queued deterministic language model for generation and streaming tests.
+
 use std::collections::VecDeque;
 use std::pin::Pin;
 use std::sync::{

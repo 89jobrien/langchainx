@@ -1,3 +1,5 @@
+//! Verifies that the facade re-exports shared diagnostic traits and `miette`.
+
 use langchainx::diagnostics::{DiagnosticResultExt, LangChainDiagnostic, miette};
 
 fn assert_diagnostic<T: LangChainDiagnostic>() {}

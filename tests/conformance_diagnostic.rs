@@ -1,3 +1,5 @@
+//! Verifies diagnostic codes and help text across leaf, composed, and facade errors.
+
 use langchainx::diagnostics::Diagnostic;
 use langchainx_agent::AgentError;
 use langchainx_chain::ChainError;

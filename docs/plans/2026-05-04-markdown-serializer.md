@@ -72,7 +72,7 @@ impl TryFrom<&str> for MarkdownDocument { ... }     // delegates to parse_markdo
 
 ### Data Flow
 
-```
+```text
 &str
   └─ parse_frontmatter()  →  HashMap<String, Value>  +  body: &str
        └─ parse_sections()  →  Vec<Section>  (nested)

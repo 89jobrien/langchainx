@@ -1,3 +1,5 @@
+//! Validation and serialization of tool arguments into authorized HTTP requests.
+
 use std::borrow::Cow;
 
 use http::{HeaderMap, HeaderName, HeaderValue};

@@ -46,6 +46,15 @@
       ]
     },
     {
+      "id": "0e585d7c-9172-4a56-af7b-3d6c11ac9017",
+      "name": "agent execution flow",
+      "type": "concept",
+      "supporting_text": "crates/langchainx-agent/src/executor.rs:82-200 plans and executes tools.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
       "id": "9739a106-b1e7-4868-8baa-7e5b7e8b6bc0",
       "name": "chain! macro",
       "type": "macro",
@@ -60,7 +69,161 @@
       "type": "crate",
       "supporting_text": "langchainx is a Rust port of LangChain organized as a Cargo workspace",
       "source_docs": [
-        "arch_workspace"
+        "arch_workspace",
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "f100e604-0a2c-43d7-accb-17104582c0b0",
+      "name": "langchainx agent",
+      "type": "system",
+      "supporting_text": "crates/langchainx-agent/src/lib.rs:1-16 owns agent planning and execution.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "name": "langchainx chain",
+      "type": "system",
+      "supporting_text": "crates/langchainx-chain/src/lib.rs:18-53 owns the Chain port and compositions.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "name": "langchainx core",
+      "type": "system",
+      "supporting_text": "crates/langchainx-core/src/lib.rs:1-9 owns shared schemas and ports.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "b87b133a-8d12-4d71-902a-e2d9af7222a1",
+      "name": "langchainx diagnostics",
+      "type": "system",
+      "supporting_text": "crates/langchainx-diagnostics/src/lib.rs:26-53 defines structured diagnostics.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "18c37d18-764d-47df-aacb-4b252abdac07",
+      "name": "langchainx embedding",
+      "type": "system",
+      "supporting_text": "crates/langchainx-embedding/src/lib.rs:1-7 owns the Embedder port and adapters.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "d96e1b6a-6644-4712-8c3a-2c77d3db4f1b",
+      "name": "langchainx llm",
+      "type": "system",
+      "supporting_text": "crates/langchainx-llm/src/lib.rs:1-22 owns the LLM port and providers.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "466f71d6-0f4d-4ab9-86a3-fd45b6bfc7cf",
+      "name": "langchainx loaders",
+      "type": "system",
+      "supporting_text": "crates/langchainx-loaders/src/lib.rs:1-69 owns streaming loaders.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "90e7f800-d464-4edd-9f9c-4709b1bb131e",
+      "name": "langchainx macros",
+      "type": "system",
+      "supporting_text": "crates/langchainx-macros/src/lib.rs:21-210 defines construction macros.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "d1f8a63f-b015-4c42-ae7a-03ac2f7e8749",
+      "name": "langchainx memory",
+      "type": "system",
+      "supporting_text": "crates/langchainx-memory/src/lib.rs:1-12 owns memory implementations.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "98388d34-18e5-4cfb-9ad1-2b284a7d1569",
+      "name": "langchainx output parsers",
+      "type": "system",
+      "supporting_text": "crates/langchainx-output-parsers/src/lib.rs:1-14 owns output parsing.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "8f9e7ba3-a3bb-45d6-bade-85d5836333fd",
+      "name": "langchainx prompt",
+      "type": "system",
+      "supporting_text": "crates/langchainx-prompt/src/lib.rs:1-11 owns prompt templates and formatting.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "eb12ccf8-db99-48d0-a65f-20603a177bab",
+      "name": "langchainx semantic router",
+      "type": "system",
+      "supporting_text": "crates/langchainx-semantic-router/src/lib.rs:1-12 owns route selection.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "70d15eeb-6d80-44bc-b741-1493efaacbe1",
+      "name": "langchainx testsuite",
+      "type": "system",
+      "supporting_text": "crates/langchainx-testsuite/src/lib.rs:1-10 owns conformance contracts and fakes.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "0c4055fa-5cef-493a-a5e5-3c9855b8b937",
+      "name": "langchainx text splitter",
+      "type": "system",
+      "supporting_text": "crates/langchainx-text-splitter/src/lib.rs:1-15 owns document splitting.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "5cd672c5-6fd2-4f2f-a0d9-2363d6cfb915",
+      "name": "langchainx tools",
+      "type": "system",
+      "supporting_text": "crates/langchainx-tools/src/lib.rs:1-60 owns tool adapters and toolkits.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "7a46eaf0-2f1c-44f8-af4b-8eb426686b3b",
+      "name": "langchainx vectorstore",
+      "type": "system",
+      "supporting_text": "crates/langchainx-vectorstore/src/lib.rs:1-27 owns vector-store adapters.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "74c3b6ac-e6bd-4cbe-9ebb-c79b639854ce",
+      "name": "langchainx xtask",
+      "type": "tool",
+      "supporting_text": "xtask/src/main.rs:21-58 dispatches workspace maintenance gates.",
+      "source_docs": [
+        "context_map_2026_09_15"
       ]
     },
     {
@@ -181,6 +344,15 @@
       ]
     },
     {
+      "id": "43188f00-fc05-4acd-8b37-3c84ce8597c4",
+      "name": "llm chain flow",
+      "type": "concept",
+      "supporting_text": "crates/langchainx-chain/src/llm_chain.rs:108-166 formats, generates, and parses.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
       "id": "01515b04-ac52-44fb-8585-60adbc5b278d",
       "name": "llm! macro",
       "type": "macro",
@@ -205,6 +377,24 @@
       "supporting_text": "each key=val pair maps to .with_key(val) via separate @build arms",
       "source_docs": [
         "macros_design"
+      ]
+    },
+    {
+      "id": "22ab2fdf-6f94-4667-aec5-8eb5fb777983",
+      "name": "retrieval flow",
+      "type": "concept",
+      "supporting_text": "crates/langchainx-vectorstore/src/vectorstore.rs:63-101 adapts similarity search to retrieval.",
+      "source_docs": [
+        "context_map_2026_09_15"
+      ]
+    },
+    {
+      "id": "48ce00b1-d70f-444e-a333-7a031f55002b",
+      "name": "semantic routing flow",
+      "type": "concept",
+      "supporting_text": "crates/langchainx-semantic-router/src/route_layer/route_layer.rs:137-215 embeds and queries routes.",
+      "source_docs": [
+        "context_map_2026_09_15"
       ]
     },
     {
@@ -460,6 +650,312 @@
       "confidence": 1.0,
       "supporting_text": "prompt! wraps template_fstring + HumanMessagePromptTemplate from prompt crate",
       "source_doc": "macros_design"
+    },
+    {
+      "id": "62ed5455-7a24-4457-9c59-86d8a5b69646",
+      "source": "7a725317-16e8-408b-b414-0fdb3aef6dc7",
+      "target": "b87b133a-8d12-4d71-902a-e2d9af7222a1",
+      "type": "contains",
+      "confidence": 1.0,
+      "supporting_text": "src/lib.rs:32 and src/diagnostics.rs re-export diagnostics.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "5951e236-d258-42e8-802b-e6d2eea8754c",
+      "source": "7a725317-16e8-408b-b414-0fdb3aef6dc7",
+      "target": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "type": "contains",
+      "confidence": 1.0,
+      "supporting_text": "src/lib.rs:48-56 re-exports core schemas and errors.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "ac7a5c6e-1ac5-4ebf-994b-18a3167ff19b",
+      "source": "7a725317-16e8-408b-b414-0fdb3aef6dc7",
+      "target": "d96e1b6a-6644-4712-8c3a-2c77d3db4f1b",
+      "type": "contains",
+      "confidence": 1.0,
+      "supporting_text": "src/lib.rs:37 and src/llm/mod.rs expose LLM APIs.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "533a5e4b-a0ba-4934-85c6-c9d09dc9d749",
+      "source": "7a725317-16e8-408b-b414-0fdb3aef6dc7",
+      "target": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "type": "contains",
+      "confidence": 1.0,
+      "supporting_text": "src/lib.rs:30 and src/chain/mod.rs expose chain APIs.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "d8ceeefe-039a-4f5c-b8c3-5d0d43b8d6d2",
+      "source": "7a725317-16e8-408b-b414-0fdb3aef6dc7",
+      "target": "f100e604-0a2c-43d7-accb-17104582c0b0",
+      "type": "contains",
+      "confidence": 1.0,
+      "supporting_text": "src/lib.rs:29 and src/agent/mod.rs expose agent APIs.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "87cc22fb-88dc-4b54-ae92-f102bc1ed421",
+      "source": "7a725317-16e8-408b-b414-0fdb3aef6dc7",
+      "target": "5cd672c5-6fd2-4f2f-a0d9-2363d6cfb915",
+      "type": "contains",
+      "confidence": 1.0,
+      "supporting_text": "src/lib.rs:44 and src/tools/mod.rs expose tool APIs.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "54b9870c-413c-42d2-9d8f-e3889e93e134",
+      "source": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "target": "b87b133a-8d12-4d71-902a-e2d9af7222a1",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-core/Cargo.toml:9-17 declares langchainx-diagnostics.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "fbfd0cf4-a8e2-4fbf-8e12-81d3522edd1b",
+      "source": "d96e1b6a-6644-4712-8c3a-2c77d3db4f1b",
+      "target": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-llm/Cargo.toml:9-12 declares langchainx-core.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "8e706eb8-45bd-4aae-8ac7-839743cfa601",
+      "source": "d96e1b6a-6644-4712-8c3a-2c77d3db4f1b",
+      "target": "b87b133a-8d12-4d71-902a-e2d9af7222a1",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-llm/Cargo.toml:9-12 declares langchainx-diagnostics.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "1ad8505d-9500-47ac-8051-9146db5002f8",
+      "source": "d1f8a63f-b015-4c42-ae7a-03ac2f7e8749",
+      "target": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-memory/Cargo.toml declares langchainx-core.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "2d173bb4-4ca6-4d2d-ad70-e8e67bab8b99",
+      "source": "8f9e7ba3-a3bb-45d6-bade-85d5836333fd",
+      "target": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-prompt/Cargo.toml:9-18 declares langchainx-core.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "f6817e15-a1b2-407f-b097-52173c9c37b0",
+      "source": "8f9e7ba3-a3bb-45d6-bade-85d5836333fd",
+      "target": "98388d34-18e5-4cfb-9ad1-2b284a7d1569",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-prompt/Cargo.toml:9-18 declares langchainx-output-parsers.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "977dd06e-edc9-4859-bcf5-069bf5f116f3",
+      "source": "18c37d18-764d-47df-aacb-4b252abdac07",
+      "target": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-embedding/Cargo.toml declares langchainx-core.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "dde0dd68-aae7-4737-bd88-4edad8416032",
+      "source": "0c4055fa-5cef-493a-a5e5-3c9855b8b937",
+      "target": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-text-splitter/Cargo.toml declares langchainx-core.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "a61cef70-77d2-475c-83f4-36baaec57d33",
+      "source": "466f71d6-0f4d-4ab9-86a3-fd45b6bfc7cf",
+      "target": "0c4055fa-5cef-493a-a5e5-3c9855b8b937",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-loaders/Cargo.toml:9-13 declares langchainx-text-splitter.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "3118d22b-19b0-44d5-aea4-f6b311b38eb3",
+      "source": "7a46eaf0-2f1c-44f8-af4b-8eb426686b3b",
+      "target": "18c37d18-764d-47df-aacb-4b252abdac07",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-vectorstore/Cargo.toml:9-13 declares langchainx-embedding.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "e3668a5d-6188-4292-97a5-624cf4cf8bbc",
+      "source": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "target": "457e0b5e-9c1e-4126-9663-b11b15cbdc3f",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-chain/Cargo.toml:9-16 declares langchainx-core.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "1baba693-8fb5-40af-8561-2e0a992982df",
+      "source": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "target": "d96e1b6a-6644-4712-8c3a-2c77d3db4f1b",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-chain/Cargo.toml:9-16 declares langchainx-llm.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "889a5a84-e05f-49f1-a3c3-9d0349f153b0",
+      "source": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "target": "8f9e7ba3-a3bb-45d6-bade-85d5836333fd",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-chain/Cargo.toml:9-16 declares langchainx-prompt.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "bd536eb1-a587-41d0-84c2-e60db1df96f0",
+      "source": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "target": "d1f8a63f-b015-4c42-ae7a-03ac2f7e8749",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-chain/Cargo.toml:9-16 declares langchainx-memory.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "c3defb59-024e-45f5-9cee-0c50e352e6ff",
+      "source": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "target": "98388d34-18e5-4cfb-9ad1-2b284a7d1569",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-chain/Cargo.toml:9-16 declares langchainx-output-parsers.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "7ee1b28d-eb13-41e7-92da-2930602ae8c0",
+      "source": "eb12ccf8-db99-48d0-a65f-20603a177bab",
+      "target": "18c37d18-764d-47df-aacb-4b252abdac07",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-semantic-router/Cargo.toml:9-16 declares langchainx-embedding.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "0217765c-c609-4f77-bae0-2ba101bdcc05",
+      "source": "eb12ccf8-db99-48d0-a65f-20603a177bab",
+      "target": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-semantic-router/Cargo.toml:9-16 declares langchainx-chain.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "964bbed6-8686-4369-b3a7-fcff95b8dfa8",
+      "source": "f100e604-0a2c-43d7-accb-17104582c0b0",
+      "target": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-agent/Cargo.toml:9-16 declares langchainx-chain.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "74bce6c6-084b-456f-b551-628d72c50c1b",
+      "source": "f100e604-0a2c-43d7-accb-17104582c0b0",
+      "target": "d96e1b6a-6644-4712-8c3a-2c77d3db4f1b",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-agent/Cargo.toml:9-16 declares langchainx-llm.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "dcbda408-1ca4-4ff8-a37c-c26ccb48df0e",
+      "source": "90e7f800-d464-4edd-9f9c-4709b1bb131e",
+      "target": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-macros/Cargo.toml:8-13 declares langchainx-chain.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "6e1add6d-c8d0-4409-b8db-b780a3e41c12",
+      "source": "70d15eeb-6d80-44bc-b741-1493efaacbe1",
+      "target": "f100e604-0a2c-43d7-accb-17104582c0b0",
+      "type": "uses",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-testsuite/Cargo.toml:9-19 declares langchainx-agent for contracts.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "563d670d-8f0a-4e2e-8a84-4baa219ae209",
+      "source": "70d15eeb-6d80-44bc-b741-1493efaacbe1",
+      "target": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "type": "uses",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-testsuite/Cargo.toml:9-19 declares langchainx-chain for contracts.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "88420db9-fb9b-4d2a-8c95-44bc66f519f0",
+      "source": "70d15eeb-6d80-44bc-b741-1493efaacbe1",
+      "target": "7a46eaf0-2f1c-44f8-af4b-8eb426686b3b",
+      "type": "uses",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-testsuite/Cargo.toml:9-19 declares langchainx-vectorstore for contracts.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "f22a4bda-80de-4184-bced-b91e3ddbda71",
+      "source": "74c3b6ac-e6bd-4cbe-9ebb-c79b639854ce",
+      "target": "b87b133a-8d12-4d71-902a-e2d9af7222a1",
+      "type": "depends_on",
+      "confidence": 1.0,
+      "supporting_text": "xtask/Cargo.toml:12-19 declares langchainx-diagnostics.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "78e7dd5f-86ab-4370-853c-1ee60ccf921e",
+      "source": "5fc97c9d-92d6-47af-8c17-41b0ada26895",
+      "target": "43188f00-fc05-4acd-8b37-3c84ce8597c4",
+      "type": "implements",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-chain/src/llm_chain.rs:108-166 implements format-generate-parse flow.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "bc515789-5890-4e5c-8d5b-638026f37887",
+      "source": "f100e604-0a2c-43d7-accb-17104582c0b0",
+      "target": "0e585d7c-9172-4a56-af7b-3d6c11ac9017",
+      "type": "implements",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-agent/src/executor.rs:82-200 implements plan-and-tool execution.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "60a8d7e9-b5d9-4ea5-a179-28f0b0f2fe7a",
+      "source": "7a46eaf0-2f1c-44f8-af4b-8eb426686b3b",
+      "target": "22ab2fdf-6f94-4667-aec5-8eb5fb777983",
+      "type": "implements",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-vectorstore/src/vectorstore.rs:63-101 implements the retriever adapter.",
+      "source_doc": "context_map_2026_09_15"
+    },
+    {
+      "id": "f7f7ee12-ab7e-4e58-a098-e6204f9f2792",
+      "source": "eb12ccf8-db99-48d0-a65f-20603a177bab",
+      "target": "48ce00b1-d70f-444e-a333-7a031f55002b",
+      "type": "implements",
+      "confidence": 1.0,
+      "supporting_text": "crates/langchainx-semantic-router/src/route_layer/route_layer.rs:137-215 implements route selection.",
+      "source_doc": "context_map_2026_09_15"
     }
   ]
 }

@@ -1,3 +1,5 @@
+//! Fuzzes MCP frame handling for size limits and request-ID preservation.
+
 #![no_main]
 
 use langchainx_tools::toolkits::mcp::fuzzing::exercise_mcp;

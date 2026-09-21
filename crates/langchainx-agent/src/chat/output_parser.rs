@@ -20,12 +20,14 @@ struct AgentOutput {
 pub struct ChatOutputParser {}
 
 impl ChatOutputParser {
+    /// Creates a stateless conversational-agent output parser.
     pub fn new() -> Self {
         Self {}
     }
 }
 
 impl ChatOutputParser {
+    /// Parses a fenced JSON action, or treats non-JSON text as a final answer.
     pub fn parse(&self, text: &str) -> Result<AgentEvent, AgentError> {
         log::debug!("Parsing to Agent Action: {}", text);
         match parse_json_markdown(text) {
@@ -53,6 +55,7 @@ impl ChatOutputParser {
         }
     }
 
+    /// Returns the JSON action format instructions included in the agent prompt.
     #[allow(dead_code)]
     pub fn get_format_instructions(&self) -> &str {
         FORMAT_INSTRUCTIONS

@@ -1,3 +1,5 @@
+//! Converts xtask failures into `miette` reports for CLI rendering.
+
 use langchainx_diagnostics::miette;
 
 pub(crate) fn main_report(error: anyhow::Error) -> miette::Report {

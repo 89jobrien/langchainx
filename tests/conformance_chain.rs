@@ -1,3 +1,5 @@
+//! Conformance tests for chain calls, inputs, outputs, execution, and streaming.
+
 /// Conformance tests for the `Chain` trait contract.
 ///
 /// Every `Chain` impl must satisfy:

@@ -21,6 +21,26 @@
       ]
     },
     {
+      "id": "context_map_2026_09_15",
+      "title": "langchainx Current Workspace Context Map",
+      "source": "Cargo.toml, component manifests, crate roots, and runtime composition source at 9b7f18ca21c8f9dc89e842b35bd5cc3337b73af0",
+      "raw_content": "At commit 9b7f18ca21c8f9dc89e842b35bd5cc3337b73af0, src/lib.rs:23-56 defines langchainx as a thin facade over focused runtime crates. Cargo.toml:1-23 lists the workspace members and Cargo.toml:139-182 forwards optional integration features. crates/langchainx-core/Cargo.toml:9-17 places diagnostics beneath core. crates/langchainx-chain/Cargo.toml:9-16 composes core, diagnostics, LLM, prompt, memory, and output parsing. crates/langchainx-agent/Cargo.toml:9-16 builds agent execution on chain and the shared runtime ports. crates/langchainx-semantic-router/Cargo.toml:9-16 combines embedding, chain, LLM, and prompt layers. crates/langchainx-loaders/Cargo.toml:9-13 uses text splitting. crates/langchainx-vectorstore/Cargo.toml:9-13 uses embedding. crates/langchainx-testsuite/Cargo.toml:9-19 directly tests production crates. xtask/src/gates/mod.rs:33-49 defines CI orchestration. crates/langchainx-chain/src/llm_chain.rs:108-166 implements prompt-to-LLM-to-parser flow. crates/langchainx-agent/src/executor.rs:82-200 implements agent-plan-to-tool execution. crates/langchainx-vectorstore/src/vectorstore.rs:63-101 adapts vector stores to retrieval. crates/langchainx-semantic-router/src/route_layer/route_layer.rs:137-215 implements embed-to-index routing with optional LLM chain input generation.",
+      "chunks": [
+        {
+          "id": "1a3007ec-80d3-468b-9d01-431e30c87c98",
+          "doc_id": "context_map_2026_09_15",
+          "text": "At commit 9b7f18ca21c8f9dc89e842b35bd5cc3337b73af0, src/lib.rs:23-56 defines langchainx as a thin facade over focused runtime crates. Cargo.toml:1-23 lists the workspace members and Cargo.toml:139-182 forwards optional integration features. crates/langchainx-core/Cargo.toml:9-17 places diagnostics beneath core. crates/langchainx-chain/Cargo.toml:9-16 composes core, diagnostics, LLM, prompt, memory, and output parsing. crates/langchainx-agent/Cargo.toml:9-16 builds agent execution on chain and the shared runtime ports. crates/langchainx-semantic-router/Cargo.toml:9-16 combines embedding, chain, LLM, and prompt layers. crates/langchainx-loaders/Cargo.toml:9-13 uses text splitting. crates/langchainx-vectorstore/Cargo.toml:9-13 uses embedding. crates/langchainx-testsuite/Cargo.toml:9-19 directly tests production crates. xtask/src/gates/mod.rs:33-49 defines CI orchestration. crates/langchainx-chain/src/llm_chain.rs:108-166 implements prompt-to-LLM-to-parser flow. crates/langchainx-agent/src",
+          "offset": 0
+        },
+        {
+          "id": "8a9cd592-1310-4cc6-8b3e-4c55f10e2d27",
+          "doc_id": "context_map_2026_09_15",
+          "text": "ly tests production crates. xtask/src/gates/mod.rs:33-49 defines CI orchestration. crates/langchainx-chain/src/llm_chain.rs:108-166 implements prompt-to-LLM-to-parser flow. crates/langchainx-agent/src/executor.rs:82-200 implements agent-plan-to-tool execution. crates/langchainx-vectorstore/src/vectorstore.rs:63-101 adapts vector stores to retrieval. crates/langchainx-semantic-router/src/route_layer/route_layer.rs:137-215 implements embed-to-index routing with optional LLM chain input generation.",
+          "offset": 800
+        }
+      ]
+    },
+    {
       "id": "macros_design",
       "title": "langchainx-macros DSL Design",
       "source": "docs/ideas/macros-dsl.md + crates/langchainx-macros/src/lib.rs",

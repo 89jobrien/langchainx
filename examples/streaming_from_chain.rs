@@ -1,3 +1,5 @@
+//! Streams an OpenAI LLM chain response directly to standard output.
+
 use futures::StreamExt;
 use langchainx::{
     chain::{Chain, LLMChainBuilder},

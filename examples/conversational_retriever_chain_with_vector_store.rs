@@ -1,3 +1,5 @@
+//! Answers conversational questions from documents retrieved through a pgvector store.
+
 // To run this example execute: cargo run --example conversational_retriever_chain --features postgres
 
 #[cfg(feature = "postgres")]

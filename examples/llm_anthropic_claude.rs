@@ -1,3 +1,5 @@
+//! Invokes an Anthropic Claude model with a text prompt.
+
 use langchainx::{language_models::llm::LLM, llm::Claude};
 
 #[tokio::main]

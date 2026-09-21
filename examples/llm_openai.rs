@@ -1,3 +1,5 @@
+//! Invokes OpenAI with default and explicitly supplied client configurations.
+
 use langchainx::llm::OpenAIConfig;
 
 use langchainx::{language_models::llm::LLM, llm::openai::OpenAI};

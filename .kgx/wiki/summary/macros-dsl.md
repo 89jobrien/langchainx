@@ -4,11 +4,11 @@ source_document: macros_design
 tags: [summary, macros, dsl]
 ---
 
-# Macros DSL
+## Macros DSL
 
 The [[langchainx-macros]] crate provides four `macro_rules!` macros.
 
-## Macros
+### Macros
 
 | Macro             | Purpose          | Expansion                                                 |
 | ----------------- | ---------------- | --------------------------------------------------------- |
@@ -17,16 +17,16 @@ The [[langchainx-macros]] crate provides four `macro_rules!` macros.
 | [[prompt!-macro]] | Prompt template  | `HumanMessagePromptTemplate::new(template_fstring!(...))` |
 | [[chain!-macro]]  | Chain wiring     | `LLMChainBuilder::new().prompt().llm().build()`           |
 
-## Composability
+### Composability
 
 Macros nest: `chain!(prompt!(...), llm!(...))`.
 
-## Key Pattern
+### Key Pattern
 
 [[llm!-macro]] uses [[recursive-peeling]] — each `key = val` pair has its
 own `@build` arm that calls `.with_key(val)` and recurses on remaining pairs.
 
-## SOLID Alignment
+### SOLID Alignment
 
 - DIP: generates trait-based code, not concrete types
 - OCP: llm! handles new backends without modification

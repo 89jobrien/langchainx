@@ -1,3 +1,5 @@
+//! HTTP origin pinning, public-egress filtering, and operation authorization policies.
+
 use std::{
     collections::HashSet,
     net::{IpAddr, Ipv4Addr, Ipv6Addr},

@@ -1,3 +1,5 @@
+//! Fuzzes OpenAPI parsing and request preparation for bounds and origin preservation.
+
 #![no_main]
 
 use langchainx_tools::toolkits::openapi::{

@@ -62,7 +62,7 @@ documented prerequisites are available:
 cargo test --all-features -- --ignored
 ```
 
-# OPAVS
+## OPAVS
 
 This repo uses the opavs (Orient-Plan-Act-Verify-Ship) phase discipline.
 

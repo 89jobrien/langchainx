@@ -1,3 +1,5 @@
+//! Offline end-to-end tests for chains, memory, and cross-crate tool compatibility.
+
 /// Tier 1 — offline e2e tests.
 ///
 /// All tests use FakeLLM and FakeEmbedder. No network, no model, no containers.

@@ -1,3 +1,5 @@
+//! Deterministic in-memory vector store for conformance tests.
+
 use std::sync::Arc;
 
 use async_trait::async_trait;

@@ -1,3 +1,5 @@
+//! Lists the coding tools available for building a CI-fix agent.
+
 /// ci_fix_agent — compile-only example showing how to wire coding_tools() into an AgentExecutor.
 ///
 /// This demonstrates the tool suite setup. No live LLM call is made.

@@ -1,3 +1,5 @@
+//! Solves an algebraic equation with Wolfram while excluding plot results.
+
 use langchainx::tools::{Tool, Wolfram};
 
 #[tokio::main]

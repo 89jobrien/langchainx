@@ -1,3 +1,5 @@
+//! Chains OpenAI prompts to generate a store name and then its slogan.
+
 use langchainx::{
     chain::{Chain, LLMChainBuilder},
     llm::openai::OpenAI,

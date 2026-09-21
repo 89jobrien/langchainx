@@ -72,10 +72,12 @@ pub struct Gate {
 }
 
 impl Gate {
+    /// Creates a named quality gate backed by `run`.
     pub fn new(name: &'static str, run: fn(&Shell) -> Result<()>) -> Self {
         Self { name, run }
     }
 
+    /// Executes the gate, records trace events, and adds gate context to failures.
     pub fn run(&self, sh: &Shell) -> Result<()> {
         eprintln!("[ gate ] {}", self.name);
         let id = trace::trace_gate_start(self.name);

@@ -1,3 +1,5 @@
+//! Stores embedded documents with SQLite Vec for interactive similarity search.
+
 // Make sure vec0 libraries are installed in the system or the path of the executable.
 // To run this example execute: cargo run --example vector_store_sqlite_vec --features sqlite-vec
 // Download the libraries from https://github.com/asg017/sqlite-vec

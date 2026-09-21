@@ -1,3 +1,5 @@
+//! Conformance tests for generation, invocation, streaming, and message formatting.
+
 /// Conformance tests for the `LLM` trait contract.
 ///
 /// Every `LLM` impl must satisfy:

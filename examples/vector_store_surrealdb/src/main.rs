@@ -1,3 +1,5 @@
+//! Initializes a SurrealDB vector store for thresholded interactive similarity search.
+
 // To run this example execute: `cargo run` in the folder.
 #![allow(clippy::useless_vec)]
 

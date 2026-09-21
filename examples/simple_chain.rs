@@ -1,3 +1,5 @@
+//! Runs a templated OpenAI chain that generates a store name from user input.
+
 use langchainx::{
     chain::{Chain, LLMChainBuilder},
     llm::openai::OpenAI,

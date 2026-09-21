@@ -10,6 +10,7 @@ pub(crate) struct QwenMessage {
 }
 
 impl QwenMessage {
+    /// Creates a Qwen message with the supplied role and content.
     pub fn new<S: Into<String>>(role: S, content: S) -> Self {
         Self {
             role: role.into(),
@@ -17,6 +18,7 @@ impl QwenMessage {
         }
     }
 
+    /// Converts a langchainx message to Qwen's role and content schema.
     pub fn from_message(message: &Message) -> Self {
         match message.message_type {
             MessageType::SystemMessage => Self::new("system", &message.content),

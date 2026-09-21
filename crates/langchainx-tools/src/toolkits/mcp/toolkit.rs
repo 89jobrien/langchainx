@@ -1,3 +1,5 @@
+//! Bounded MCP discovery, schema sanitization, name normalization, and adapter generation.
+
 use std::{collections::HashSet, sync::Arc};
 
 use crate::{Tool, toolkits::common::normalize_unique_tool_names};

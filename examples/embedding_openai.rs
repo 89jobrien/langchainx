@@ -1,3 +1,5 @@
+//! Generates and prints a query embedding with OpenAI.
+
 use langchainx::embedding::{embedder_trait::Embedder, openai::OpenAiEmbedder};
 
 #[tokio::main]

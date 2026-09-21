@@ -1,3 +1,5 @@
+//! Conformance helpers for collecting and verifying loaded documents.
+
 use futures_util::StreamExt;
 use langchainx_core::schemas::Document;
 use langchainx_loaders::Loader;

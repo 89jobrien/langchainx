@@ -1,3 +1,5 @@
+//! Conformance tests for text and CSV document loaders.
+
 /// Conformance tests for the `Loader` trait contract.
 ///
 /// Every `Loader` impl must satisfy:

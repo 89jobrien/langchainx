@@ -1,3 +1,5 @@
+//! Builds OpenAPI toolkits with validated operations, policies, limits, and credentials.
+
 use std::sync::Arc;
 
 use http::{HeaderMap, HeaderName};

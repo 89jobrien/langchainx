@@ -44,12 +44,14 @@ usage, making them safe to migrate with no downstream impact.
 ### Files to Modify
 
 **Task 1 — Loader**:
+
 - `crates/langchainx-loaders/src/document_loader.rs` (trait def)
 - `crates/langchainx-loaders/Cargo.toml`
 - Loader implementations under `crates/langchainx-loaders/src/`, including the
   `google_drive_loader/`, `pdf_loader/`, and `source_code_loader/` modules
 
 **Task 2 — TextSplitter** (5 files):
+
 - `crates/langchainx-text-splitter/src/splitter.rs` (trait def)
 - `crates/langchainx-text-splitter/Cargo.toml`
 - Implementations under `crates/langchainx-text-splitter/src/`
@@ -92,10 +94,12 @@ files need changes.
 3. Check if `async-trait` is still used elsewhere in the crate (e.g.
    other traits). If not, remove it from `Cargo.toml` dependencies.
 4. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-loaders
    cargo clippy -p langchainx-loaders -- -D warnings
    ```
+
 5. Commit:
    `refactor(loaders): remove async_trait from Loader -- native async fn`
 
@@ -112,16 +116,18 @@ files + `Cargo.toml`
    `use async_trait::async_trait` and `#[async_trait]` from impl blocks.
 3. Remove `async-trait` from `Cargo.toml` dependencies.
 4. Verify:
-   ```
+
+   ```text
    cargo nextest run -p langchainx-text-splitter
    cargo clippy -p langchainx-text-splitter -- -D warnings
    ```
+
 5. Commit:
    `refactor(text-splitter): remove async_trait -- native async fn`
 
 ## Dependency Chain
 
-```
+```text
 t1 (Loader) ──┐
               ├── done
 t2 (TextSplitter) ┘

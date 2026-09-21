@@ -1,3 +1,5 @@
+//! Bounded OpenAPI parsing, reference resolution, validation, and operation generation.
+
 use std::collections::HashSet;
 
 use serde_json::{Map, Value, json};

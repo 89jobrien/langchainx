@@ -1,3 +1,5 @@
+//! Classifies a query between capital and weather routes using semantic similarity.
+
 use langchainx::{
     embedding::openai::OpenAiEmbedder,
     semantic_router::{AggregationMethod, RouteLayerBuilder, Router},

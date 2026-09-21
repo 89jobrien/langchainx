@@ -1,3 +1,5 @@
+//! Runs a conversational OpenAI agent with command execution and simple memory.
+
 use langchainx_agent::{AgentExecutor, ConversationalAgentBuilder};
 use langchainx_chain::{Chain, options::ChainCallOptions};
 use langchainx_llm::OpenAI;

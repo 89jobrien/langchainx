@@ -1,3 +1,5 @@
+//! Side-effect-free echo tool for contract tests.
+
 use async_trait::async_trait;
 use langchainx_core::tools::{Tool, ToolError};
 use serde_json::Value;

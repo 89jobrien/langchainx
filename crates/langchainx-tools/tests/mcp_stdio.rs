@@ -1,3 +1,5 @@
+//! Unix integration tests for MCP stdio framing, concurrency, and process cleanup.
+
 #![cfg(all(feature = "mcp-toolkit", unix))]
 
 use std::{

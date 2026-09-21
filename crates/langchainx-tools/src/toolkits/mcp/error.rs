@@ -1,3 +1,5 @@
+//! Diagnostic errors for MCP clients, protocol handling, limits, and toolkit validation.
+
 use langchainx_diagnostics::{Diagnostic, miette};
 use thiserror::Error;
 

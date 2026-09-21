@@ -1,3 +1,5 @@
+//! Invokes a configured Azure OpenAI chat deployment.
+
 use langchainx::{
     language_models::llm::LLM,
     llm::openai::{AzureConfig, OpenAI},

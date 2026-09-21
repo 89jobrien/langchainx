@@ -1,3 +1,5 @@
+//! Demonstrates streaming and invoking a conversational OpenAI chain with memory.
+
 use std::io::{Write, stdout};
 
 use futures_util::StreamExt;

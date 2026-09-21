@@ -1,3 +1,5 @@
+//! Property tests for loader, message, prompt, memory, and token-usage invariants.
+
 /// Property tests — invariants that must hold for all valid inputs.
 use proptest::prelude::*;
 

@@ -1,3 +1,5 @@
+//! Shared tool-name normalization and collision detection for generated toolkit adapters.
+
 use std::collections::HashSet;
 
 use langchainx_diagnostics::{Diagnostic, miette};

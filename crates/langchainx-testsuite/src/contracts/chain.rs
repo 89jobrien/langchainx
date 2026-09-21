@@ -1,3 +1,5 @@
+//! Conformance assertions for chain invocation, outputs, missing inputs, and streaming.
+
 use langchainx_chain::{Chain, ChainError};
 use langchainx_prompt::PromptArgs;
 use std::panic::AssertUnwindSafe;

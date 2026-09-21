@@ -1,3 +1,5 @@
+//! Conformance tests for the in-memory `VectorStore` implementation.
+
 use langchainx::vectorstore::VecStoreOptions;
 use langchainx_testsuite::{
     contracts::vectorstore::assert_vectorstore_contract, fakes::InMemoryVectorStore,

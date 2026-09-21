@@ -1,3 +1,5 @@
+//! Integration tests for OpenAPI tool generation, policy, limits, and redaction.
+
 #![cfg(feature = "openapi-toolkit")]
 
 use std::{

@@ -1,3 +1,5 @@
+//! Stores embedded documents with SQLite VSS for interactive similarity search.
+
 // To run this example execute: cargo run --example vector_store_sqlite_vss --features sqlite-vss
 // Make sure vector0 and vss0 libraries are installed in the system or the path of the executable.
 // Download the libraries from https://github.com/asg017/sqlite-vss

@@ -1,3 +1,5 @@
+//! Integration tests for diagnostic report conversion and source sanitization.
+
 use langchainx_diagnostics::{
     DefaultDiagnosticSourceSanitizer, DiagnosticResultExt, DiagnosticSourceKind,
     DiagnosticSourceSanitizer,

@@ -1,3 +1,5 @@
+//! Conformance tests for agent planning, tool discovery, and executor behavior.
+
 /// Conformance tests for the `Agent` trait contract via `AgentExecutor`.
 ///
 /// Every `Agent` impl must satisfy:

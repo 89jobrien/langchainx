@@ -1,3 +1,5 @@
+//! Runs an OpenAI tool agent with search, command, date, and memory capabilities.
+
 use std::sync::Arc;
 
 use async_trait::async_trait;

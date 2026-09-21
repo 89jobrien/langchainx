@@ -1,3 +1,5 @@
+//! Conformance assertions for formatting, declared variables, and missing inputs.
+
 use langchainx_prompt::{PromptArgs, PromptFromatter};
 
 /// Asserts that formatting valid named inputs yields exactly the expected text.

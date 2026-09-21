@@ -1,3 +1,5 @@
+//! Diagnostic errors for OpenAPI validation, policy, transport, and execution failures.
+
 use langchainx_diagnostics::{Diagnostic, miette};
 use thiserror::Error;
 

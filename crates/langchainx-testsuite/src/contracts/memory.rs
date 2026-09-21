@@ -1,3 +1,5 @@
+//! Conformance assertions for mutable, no-op, and formatted conversation memory.
+
 use langchainx_core::schemas::{Message, MessageType, memory::BaseMemory};
 
 /// Asserts storage, role helpers, clearing, and insertion-order behavior for mutable memory.

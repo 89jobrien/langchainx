@@ -1,3 +1,5 @@
+//! Conformance tests for deterministic output parsing and passthrough behavior.
+
 /// Conformance tests for the `OutputParser` trait contract.
 ///
 /// Every `OutputParser` impl must satisfy:

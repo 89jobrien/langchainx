@@ -1,2 +1,48 @@
 - write: Workspace Architecture
 - write: Macros DSL
+- write: Current Workspace Context Map
+- write: langchainx
+- write: langchainx diagnostics
+- write: langchainx core
+- write: langchainx llm
+- write: langchainx memory
+- write: langchainx output parsers
+- write: langchainx prompt
+- write: langchainx embedding
+- write: langchainx chain
+- write: langchainx text splitter
+- write: langchainx semantic router
+- write: langchainx tools
+- write: langchainx loaders
+- write: langchainx vectorstore
+- write: langchainx agent
+- write: langchainx macros
+- write: langchainx testsuite
+- write: langchainx xtask
+- write: llm chain flow
+- write: agent execution flow
+- write: retrieval flow
+- write: semantic routing flow
+- write: Current Workspace Context Map
+- write: langchainx
+- write: langchainx-diagnostics
+- write: langchainx-core
+- write: langchainx-llm
+- write: langchainx-memory
+- write: langchainx-output-parsers
+- write: langchainx-prompt
+- write: langchainx-embedding
+- write: langchainx-text-splitter
+- write: langchainx-chain
+- write: langchainx-semantic-router
+- write: langchainx-tools
+- write: langchainx-loaders
+- write: langchainx-vectorstore
+- write: langchainx-agent
+- write: langchainx-macros
+- write: langchainx-testsuite
+- write: langchainx-xtask
+- write: llm-chain-flow
+- write: agent-execution-flow
+- write: retrieval-flow
+- write: semantic-routing-flow

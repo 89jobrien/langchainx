@@ -1,3 +1,5 @@
+//! Incremental decoding of server-sent event data frames.
+
 use crate::language_models::LLMError;
 
 #[derive(Debug, Default)]

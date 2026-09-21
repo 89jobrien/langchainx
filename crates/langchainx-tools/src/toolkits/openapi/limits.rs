@@ -1,3 +1,5 @@
+//! Validated parser and HTTP resource limits for OpenAPI toolkits.
+
 use std::time::Duration;
 
 use super::OpenApiToolkitError;

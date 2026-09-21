@@ -1,3 +1,5 @@
+//! Demonstrates conversational retrieval with a mock retriever and streamed output.
+
 use std::error::Error;
 
 use async_trait::async_trait;

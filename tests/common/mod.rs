@@ -1,3 +1,5 @@
+//! Shared test fakes and Ollama availability helpers.
+
 #[allow(unused_imports)]
 pub use langchainx_testsuite::fakes::{EchoTool, FakeEmbedder, FakeLLM, ScriptedAgent};
 

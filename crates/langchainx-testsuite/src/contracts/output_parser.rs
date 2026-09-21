@@ -1,3 +1,5 @@
+//! Conformance assertions for successful and deterministic output parsing.
+
 use langchainx_output_parsers::OutputParser;
 
 /// Asserts that parsing succeeds and returns exactly the expected text.

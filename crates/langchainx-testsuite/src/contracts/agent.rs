@@ -1,3 +1,5 @@
+//! Conformance assertions for agent planning, tool registration, and executor failures.
+
 use langchainx_agent::{Agent, AgentExecutor};
 use langchainx_chain::{Chain, ChainError};
 use langchainx_core::schemas::agent::AgentEvent;

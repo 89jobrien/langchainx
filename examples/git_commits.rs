@@ -1,3 +1,5 @@
+//! Indexes Git commit documents in SQLite VSS for interactive similarity search.
+
 // To run this example execute: cargo run --example git_commits --features sqlite-vss,git -- /path/to/git/repo
 // Make sure vector0 and vss0 libraries are installed in the system or the path of the executable.
 // Download the libraries from https://github.com/asg017/sqlite-vss

@@ -1,3 +1,5 @@
+//! Stores user-provided documents in pgvector and searches by semantic similarity.
+
 // To run this example execute: cargo run --example vector_store_postgres --features postgres
 // To start pgvector docker run ./scripts/run-pgvector
 

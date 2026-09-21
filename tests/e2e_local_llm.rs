@@ -1,3 +1,5 @@
+//! Ollama-backed end-to-end tests for generation, streaming, memory, and embeddings.
+
 /// Tier 2 — local LLM e2e tests (Ollama).
 ///
 /// Tests skip automatically when Ollama is not running or the model is not

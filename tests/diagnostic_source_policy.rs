@@ -1,3 +1,5 @@
+//! Enforces centralized sanitization of diagnostic source attachments.
+
 use std::{fs, path::Path};
 
 const FORBIDDEN_SOURCE_ATTACHMENTS: [&str; 3] =

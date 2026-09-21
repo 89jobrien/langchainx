@@ -1,3 +1,5 @@
+//! Conformance assertions for embedding dimensions, determinism, and empty batches.
+
 use langchainx_embedding::Embedder;
 
 /// Asserts cardinality, dimensional consistency, nonzero output, and determinism.

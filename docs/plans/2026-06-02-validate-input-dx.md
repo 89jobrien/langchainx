@@ -114,7 +114,7 @@ ensuring every `Chain` impl calls `validate_input()` consistently.
 
 4. Verify:
 
-   ```
+   ```text
    cargo nextest run -p langchainx-chain -- llm_chain  -> all green
    ```
 
@@ -160,7 +160,7 @@ ensuring every `Chain` impl calls `validate_input()` consistently.
 
 5. Verify:
 
-   ```
+   ```text
    cargo nextest run -p langchainx-chain -- conversational  -> all green
    ```
 
@@ -203,7 +203,7 @@ ensuring every `Chain` impl calls `validate_input()` consistently.
 
 5. Verify:
 
-   ```
+   ```text
    cargo nextest run -p langchainx-chain -- stuff  -> all green
    ```
 
@@ -259,7 +259,7 @@ ensuring every `Chain` impl calls `validate_input()` consistently.
 
 4. Verify:
 
-   ```
+   ```text
    cargo nextest run -p langchainx-chain -- retriever  -> all green
    ```
 
@@ -291,7 +291,7 @@ ensuring every `Chain` impl calls `validate_input()` consistently.
 
 4. Verify:
 
-   ```
+   ```text
    cargo nextest run -p langchainx-chain -- sequential  -> all green
    ```
 
@@ -307,7 +307,7 @@ ensuring every `Chain` impl calls `validate_input()` consistently.
 
 2. Verify:
 
-   ```
+   ```text
    cargo nextest run -p langchainx-agent  -> all green
    ```
 
@@ -317,13 +317,13 @@ ensuring every `Chain` impl calls `validate_input()` consistently.
 
 1. Run full test suite:
 
-   ```
+   ```text
    cargo test --all-features
    ```
 
 2. Run clippy:
 
-   ```
+   ```text
    cargo clippy --all-features -- -D warnings
    ```
 

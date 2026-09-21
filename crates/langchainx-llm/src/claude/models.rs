@@ -9,6 +9,7 @@ pub(crate) struct ClaudeMessage {
     pub content: String,
 }
 impl ClaudeMessage {
+    /// Creates an Anthropic message with the supplied role and content.
     pub fn new<S: Into<String>>(role: S, content: S) -> Self {
         Self {
             role: role.into(),
@@ -16,6 +17,7 @@ impl ClaudeMessage {
         }
     }
 
+    /// Converts a langchainx message to Anthropic's role and content schema.
     pub fn from_message(message: &Message) -> Self {
         Self::new(message.message_type.role_str(), &message.content)
     }

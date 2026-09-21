@@ -1,3 +1,5 @@
+//! Indexes documents in OpenSearch for interactive vector similarity search.
+
 // To run this example execute: cargo run --example vector_store_opensearch --features opensearch
 
 #[cfg(feature = "opensearch")]

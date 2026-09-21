@@ -1,3 +1,5 @@
+//! Runs an OpenAI tool agent that lists, starts, and stops Minibox containers.
+
 /// Demonstrates wiring `MiniboxTool` into an `AgentExecutor` via
 /// `OpenAiToolAgentBuilder`. The agent is given a natural-language prompt
 /// that exercises the ps, run, and stop actions in a single tool-use loop.

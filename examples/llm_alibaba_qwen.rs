@@ -1,3 +1,5 @@
+//! Generates a chat response with Alibaba's Qwen API.
+
 use langchainx::language_models::llm::LLM;
 use langchainx::llm::Qwen;
 use langchainx::schemas::Message;

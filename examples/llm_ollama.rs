@@ -1,3 +1,5 @@
+//! Invokes a local Ollama `llama3.2` model.
+
 #[cfg(feature = "ollama")]
 use langchainx::{language_models::llm::LLM, llm::ollama::client::Ollama};
 
