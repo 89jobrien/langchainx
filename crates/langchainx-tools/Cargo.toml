@@ -7,8 +7,8 @@ repository.workspace = true
 description = "Tool traits and implementations for langchainx"
 
 [dependencies]
-langchainx-core = { path = "../langchainx-core" }
-langchainx-diagnostics = { path = "../langchainx-diagnostics" }
+langchainx-core = { workspace = true }
+langchainx-diagnostics = { workspace = true }
 async-trait     = "0.1.80"
 thiserror       = "2.0.0"
 serde           = { version = "1.0", features = ["derive"] }
@@ -47,7 +47,7 @@ sqlx = { version = "0.8.0", default-features = false, features = [
 tokio    = { version = "1", features = ["full"] }
 mockito  = "1.4.0"
 tempfile = "3"
-langchainx-testsuite = { path = "../langchainx-testsuite" }
+langchainx-testsuite = { workspace = true }
 proptest = "1"
 
 [features]

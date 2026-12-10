@@ -29,7 +29,23 @@ license     = "MIT"
 repository  = "https://github.com/89jobrien/langchainx"
 
 [workspace.dependencies]
-miette = { version = "7.6.0", default-features = false, features = ["derive"] }
+langchainx-agent            = { path = "crates/langchainx-agent", version = "0.4.6" }
+langchainx-chain            = { path = "crates/langchainx-chain", version = "0.4.6" }
+langchainx-core             = { path = "crates/langchainx-core", version = "0.4.6" }
+langchainx-diagnostics      = { path = "crates/langchainx-diagnostics", version = "0.4.6" }
+langchainx-embedding        = { path = "crates/langchainx-embedding", version = "0.4.6" }
+langchainx-loaders          = { path = "crates/langchainx-loaders", version = "0.4.6" }
+langchainx-llm              = { path = "crates/langchainx-llm", version = "0.4.6" }
+langchainx-macros           = { path = "crates/langchainx-macros", version = "0.4.6" }
+langchainx-memory           = { path = "crates/langchainx-memory", version = "0.4.6" }
+langchainx-output-parsers   = { path = "crates/langchainx-output-parsers", version = "0.4.6" }
+langchainx-prompt           = { path = "crates/langchainx-prompt", version = "0.4.6" }
+langchainx-semantic-router  = { path = "crates/langchainx-semantic-router", version = "0.4.6" }
+langchainx-testsuite        = { path = "crates/langchainx-testsuite" }
+langchainx-text-splitter    = { path = "crates/langchainx-text-splitter", version = "0.4.6" }
+langchainx-tools            = { path = "crates/langchainx-tools", version = "0.4.6" }
+langchainx-vectorstore      = { path = "crates/langchainx-vectorstore", version = "0.4.6" }
+miette                      = { version = "7.6.0", default-features = false, features = ["derive"] }
 
 [package]
 name = "langchainx"
@@ -38,27 +54,27 @@ edition.workspace = true
 publish = true
 repository = "https://github.com/89jobrien/langchainx"
 license = "MIT"
-description = "LangChain for Rust — langchainx fork with typed errors and e2e test suite"
+description = "LangChain for Rust - langchainx fork with typed errors and e2e test suite"
 keywords = ["chain", "chatgpt", "llm", "langchain"]
 documentation = "https://github.com/89jobrien/langchainx"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-langchainx-diagnostics   = { path = "crates/langchainx-diagnostics" }
-langchainx-core          = { path = "crates/langchainx-core" }
-langchainx-chain          = { path = "crates/langchainx-chain" }
-langchainx-output-parsers = { path = "crates/langchainx-output-parsers" }
-langchainx-embedding     = { path = "crates/langchainx-embedding" }
-langchainx-llm           = { path = "crates/langchainx-llm" }
-langchainx-memory        = { path = "crates/langchainx-memory" }
-langchainx-prompt        = { path = "crates/langchainx-prompt" }
-langchainx-text-splitter    = { path = "crates/langchainx-text-splitter" }
-langchainx-semantic-router  = { path = "crates/langchainx-semantic-router" }
-langchainx-tools         = { path = "crates/langchainx-tools" }
-langchainx-loaders       = { path = "crates/langchainx-loaders" }
-langchainx-vectorstore   = { path = "crates/langchainx-vectorstore" }
-langchainx-agent         = { path = "crates/langchainx-agent" }
-langchainx-macros        = { path = "crates/langchainx-macros" }
+langchainx-diagnostics   = { workspace = true }
+langchainx-core          = { workspace = true }
+langchainx-chain          = { workspace = true }
+langchainx-output-parsers = { workspace = true }
+langchainx-embedding     = { workspace = true }
+langchainx-llm           = { workspace = true }
+langchainx-memory        = { workspace = true }
+langchainx-prompt        = { workspace = true }
+langchainx-text-splitter    = { workspace = true }
+langchainx-semantic-router  = { workspace = true }
+langchainx-tools         = { workspace = true }
+langchainx-loaders       = { workspace = true }
+langchainx-vectorstore   = { workspace = true }
+langchainx-agent         = { workspace = true }
+langchainx-macros        = { workspace = true }
 scraper = "0.27"
 serde = { version = "1.0", features = ["derive"] }
 async-trait = "0.1.80"
@@ -195,7 +211,7 @@ required-features = ["mcp-toolkit"]
 
 [dev-dependencies]
 base64 = "0.22.1"
-langchainx-testsuite = { path = "crates/langchainx-testsuite" }
+langchainx-testsuite = { workspace = true }
 proptest = "1"
 serial_test = "3.4.0"
 tokio-test = "0.4.4"

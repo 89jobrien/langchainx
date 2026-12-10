@@ -7,5 +7,5 @@ repository.workspace = true
 description = "Memory implementations for langchainx"
 
 [dependencies]
-langchainx-core = { path = "../langchainx-core" }
+langchainx-core = { workspace = true }
 tokio           = { version = "1", features = ["sync"] }

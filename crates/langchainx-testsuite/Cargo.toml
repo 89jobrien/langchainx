@@ -4,19 +4,20 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+publish = false
 description = "Reusable conformance contracts and deterministic test doubles for langchainx"
 
 [dependencies]
-langchainx-agent = { path = "../langchainx-agent" }
-langchainx-chain = { path = "../langchainx-chain" }
-langchainx-core = { path = "../langchainx-core" }
-langchainx-diagnostics = { path = "../langchainx-diagnostics" }
-langchainx-embedding = { path = "../langchainx-embedding" }
-langchainx-llm = { path = "../langchainx-llm" }
-langchainx-loaders = { path = "../langchainx-loaders" }
-langchainx-output-parsers = { path = "../langchainx-output-parsers" }
-langchainx-prompt = { path = "../langchainx-prompt" }
-langchainx-vectorstore = { path = "../langchainx-vectorstore" }
+langchainx-agent = { workspace = true }
+langchainx-chain = { workspace = true }
+langchainx-core = { workspace = true }
+langchainx-diagnostics = { workspace = true }
+langchainx-embedding = { workspace = true }
+langchainx-llm = { workspace = true }
+langchainx-loaders = { workspace = true }
+langchainx-output-parsers = { workspace = true }
+langchainx-prompt = { workspace = true }
+langchainx-vectorstore = { workspace = true }
 
 async-trait = "0.1.80"
 futures = "0.3"

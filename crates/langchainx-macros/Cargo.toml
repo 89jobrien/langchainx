@@ -3,16 +3,17 @@ name = "langchainx-macros"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "Convenience macros for langchainx (tool!, etc.)"
 
 [dependencies]
-langchainx-core   = { path = "../langchainx-core" }
-langchainx-prompt = { path = "../langchainx-prompt" }
-langchainx-chain  = { path = "../langchainx-chain" }
+langchainx-core   = { workspace = true }
+langchainx-prompt = { workspace = true }
+langchainx-chain  = { workspace = true }
 async-trait = "0.1.80"
 serde_json = "1.0"
 
 [dev-dependencies]
-langchainx-llm = { path = "../langchainx-llm" }
+langchainx-llm = { workspace = true }
 futures = "0.3"
 tokio = { version = "1", features = ["rt", "macros"] }

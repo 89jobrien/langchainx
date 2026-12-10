@@ -7,7 +7,7 @@ repository.workspace = true
 description = "Output parsers for langchainx"
 
 [dependencies]
-langchainx-diagnostics = { path = "../langchainx-diagnostics" }
+langchainx-diagnostics = { workspace = true }
 async-trait = "0.1.80"
 thiserror   = "2.0.0"
 regex       = "1.10.4"

@@ -7,12 +7,12 @@ repository.workspace = true
 description = "Semantic routing for langchainx"
 
 [dependencies]
-langchainx-core      = { path = "../langchainx-core" }
-langchainx-diagnostics = { path = "../langchainx-diagnostics" }
-langchainx-embedding = { path = "../langchainx-embedding" }
-langchainx-chain     = { path = "../langchainx-chain" }
-langchainx-llm       = { path = "../langchainx-llm" }
-langchainx-prompt    = { path = "../langchainx-prompt" }
+langchainx-core      = { workspace = true }
+langchainx-diagnostics = { workspace = true }
+langchainx-embedding = { workspace = true }
+langchainx-chain     = { workspace = true }
+langchainx-llm       = { workspace = true }
+langchainx-prompt    = { workspace = true }
 
 async-trait   = "0.1.80"
 futures-util  = "0.3.30"
@@ -23,5 +23,5 @@ tokio         = { version = "1", features = ["full"] }
 
 [dev-dependencies]
 tokio             = { version = "1", features = ["full"] }
-langchainx-chain  = { path = "../langchainx-chain", features = ["test-utils"] }
+langchainx-chain  = { workspace = true, features = ["test-utils"] }
 proptest          = "1"

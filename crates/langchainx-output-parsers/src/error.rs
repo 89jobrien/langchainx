@@ -30,6 +30,7 @@ mod tests {
     use super::OutputParserError;
 
     #[test]
+    #[allow(clippy::invalid_regex)]
     fn parser_errors_expose_diagnostic_metadata() {
         let regex_error = regex::Regex::new("(").expect_err("unclosed group must fail");
         let cases = [
