@@ -105,7 +105,7 @@ glob = "0.3.1"
 strum_macros = "0.27.0"
 async-recursion = "1.1.0"
 tree-sitter = { version = "0.25", optional = true }
-tree-sitter-c = { version = "0.23", optional = true }
+tree-sitter-c = { version = "0.24", optional = true }
 tree-sitter-c-sharp = { version = "0.23", optional = true }
 tree-sitter-cpp = { version = "0.23", optional = true }
 tree-sitter-go = { version = "0.23", optional = true }
