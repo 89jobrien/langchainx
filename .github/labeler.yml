@@ -1,0 +1,55 @@
+rust:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/**"]
+langchainx-agent:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-agent/**"]
+langchainx-chain:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-chain/**"]
+langchainx-core:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-core/**"]
+langchainx-embedding:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-embedding/**"]
+langchainx-llm:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-llm/**"]
+langchainx-loaders:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-loaders/**"]
+langchainx-memory:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-memory/**"]
+langchainx-output-parsers:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-output-parsers/**"]
+langchainx-prompt:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-prompt/**"]
+langchainx-semantic-router:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-semantic-router/**"]
+langchainx-text-splitter:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-text-splitter/**"]
+langchainx-tools:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-tools/**"]
+langchainx-vectorstore:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/langchainx-vectorstore/**"]
+ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/workflows/**", ".github/actions/**"]
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ["**/*.md"]
+deps:
+  - changed-files:
+      - any-glob-to-any-file:
+          ["Cargo.toml", "Cargo.lock", "crates/*/Cargo.toml"]
+tests:
+  - changed-files:
+      - any-glob-to-any-file: ["tests/**", "crates/*/tests/**"]
