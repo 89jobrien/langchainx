@@ -1,0 +1,82 @@
+#!/bin/sh
+#MISE description="Resumable leaf-first publish of the langchainx workspace to crates.io (skips published crates, retries 429s). Dry run: LANGCHAINX_PUBLISH_DRY_RUN=1 mise run publish"
+#MISE alias="release-publish"
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+CRATES="langchainx-diagnostics langchainx-core langchainx-output-parsers langchainx-embedding langchainx-llm langchainx-memory langchainx-prompt langchainx-text-splitter langchainx-tools langchainx-chain langchainx-loaders langchainx-vectorstore langchainx-agent langchainx-macros langchainx-semantic-router langchainx"
+SLEEP_429="${LANGCHAINX_PUBLISH_SLEEP_429:-660}"
+SLEEP_INDEX="${LANGCHAINX_PUBLISH_SLEEP_INDEX:-60}"
+MAX_ATTEMPTS="${LANGCHAINX_PUBLISH_MAX_ATTEMPTS:-20}"
+
+log() { echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] $*"; }
+
+already_published() {
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H 'User-Agent: langchainx-publish-task' "https://crates.io/api/v1/crates/$1/0.4.6")
+  [ "$code" = "200" ]
+}
+
+if [ "${LANGCHAINX_PUBLISH_DRY_RUN:-0}" = "1" ]; then
+  log "dry run: cargo publish --workspace --dry-run --no-verify --allow-dirty"
+  exec cargo publish --workspace --dry-run --no-verify --allow-dirty
+fi
+
+missing=0
+for crate in $CRATES; do
+  if already_published "$crate"; then
+    log "SKIP $crate (already on crates.io)"
+    continue
+  fi
+  attempt=1
+  while :; do
+    log "PUBLISH $crate attempt $attempt"
+    out=$(cargo publish -p "$crate" 2>&1)
+    status=$?
+    echo "$out" | tail -5
+    if [ $status -eq 0 ]; then
+      log "OK $crate"
+      break
+    fi
+    case "$out" in
+      *"not yet committed"*)
+        log "FATAL $crate: dirty working tree - commit your changes first"
+        exit 2
+        ;;
+      *429*)
+        log "RATE-LIMITED $crate; sleeping ${SLEEP_429}s"
+        sleep "$SLEEP_429"
+        ;;
+      *"no matching package"*)
+        log "INDEX-LAG $crate; sleeping ${SLEEP_INDEX}s"
+        sleep "$SLEEP_INDEX"
+        ;;
+      *)
+        log "FAIL $crate status=$status; sleeping ${SLEEP_429}s and retrying"
+        sleep "$SLEEP_429"
+        ;;
+    esac
+    if already_published "$crate"; then
+      log "OK $crate (landed despite error)"
+      break
+    fi
+    attempt=$((attempt + 1))
+    if [ $attempt -gt "$MAX_ATTEMPTS" ]; then
+      log "GIVEUP $crate after $MAX_ATTEMPTS attempts"
+      missing=1
+      break
+    fi
+  done
+  sleep 15
+done
+
+log "final state:"
+for crate in $CRATES; do
+  if already_published "$crate"; then
+    log "  published: $crate"
+  else
+    log "  MISSING:   $crate"
+    missing=1
+  fi
+done
+
+exit $missing
