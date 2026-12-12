@@ -759,7 +759,7 @@ async fn respond_to_server_request(
 
 fn next_request_id(next_id: &AtomicU64) -> Result<u64, McpClientError> {
     next_id
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+        .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
             current.checked_add(1)
         })
         .map_err(|_| McpClientError::RequestIdExhausted)
