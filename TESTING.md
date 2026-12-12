@@ -6,15 +6,15 @@ surfaces later.
 
 ## Dimensions
 
-| Dimension | When | Location |
-|---|---|---|
-| Unit | Every function | `#[cfg(test)]` in the same file |
-| Property | Non-trivial input space | `tests/property_tests.rs` |
-| Fuzz | Parsers, loaders, external input | `fuzz/fuzz_targets/` |
-| Model Check | Arithmetic, bounds, invariants | `#[cfg(kani)]` inline |
-| Conformance | Every `impl Trait` | `tests/conformance_*.rs` |
-| Integration | Components wired together | `tests/e2e_*.rs` |
-| Regression | After every bug fix | Alongside the fix |
+| Dimension   | When                             | Location                        |
+| ----------- | -------------------------------- | ------------------------------- |
+| Unit        | Every function                   | `#[cfg(test)]` in the same file |
+| Property    | Non-trivial input space          | `tests/property_tests.rs`       |
+| Fuzz        | Parsers, loaders, external input | `fuzz/fuzz_targets/`            |
+| Model Check | Arithmetic, bounds, invariants   | `#[cfg(kani)]` inline           |
+| Conformance | Every `impl Trait`               | `tests/conformance_*.rs`        |
+| Integration | Components wired together        | `tests/e2e_*.rs`                |
+| Regression  | After every bug fix              | Alongside the fix               |
 
 ## Test Tiers (CI)
 
