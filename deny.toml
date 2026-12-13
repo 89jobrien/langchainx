@@ -3,4 +3,9 @@ ignore = [
     { id = "RUSTSEC-2025-0012", reason = "backoff is transitive through async-openai and has no fixed release" },
     { id = "RUSTSEC-2025-0141", reason = "bincode is transitive through surrealdb and has no fixed release" },
     { id = "RUSTSEC-2024-0384", reason = "instant is transitive through backoff and has no fixed release" },
+    { id = "RUSTSEC-2026-0441", reason = "pin-utils is unmaintained upstream and transitive; no fixed release exists" },
+    { id = "RUSTSEC-2026-0542", reason = "humantime is unmaintained upstream and transitive; no fixed release exists" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono is marked unmaintained upstream and transitive through surrealdb; no fixed release exists" },
+    { id = "RUSTSEC-2026-0453", reason = "affinitypool use-after-free is transitive through surrealdb-core 2.x; fix requires a surrealdb major upgrade" },
+    { id = "RUSTSEC-2026-0454", reason = "reblessive unsoundness is transitive through surrealdb-core 2.x; fix requires a surrealdb major upgrade" },
 ]
